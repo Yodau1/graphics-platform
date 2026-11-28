@@ -58,7 +58,6 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	case errors.Is(err, core_errors.ErrUnauthorized):
 		statusCode = http.StatusUnauthorized
 		logFunc = h.log.Debug
-		h.rw.Header().Set("WWW-Authenticate", "Bearer")
 	//означает, что токен действителен, но прав на операцию нет
 	case errors.Is(err, core_errors.ErrForbidden):
 		statusCode = http.StatusForbidden

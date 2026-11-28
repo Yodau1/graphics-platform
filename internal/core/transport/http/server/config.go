@@ -15,7 +15,8 @@ type Config struct {
 	Addr string `envconfig:"ADDR" required:"true"`
 	// ShutdownTimeout — время ожидания завершения активных запросов при остановке сервера.
 	// По истечении этого времени сервер принудительно закрывает соединения.
-	ShutdownTimeout time.Duration `envconfig:"SHUTDOWN_TIMEOUT" default:"30s"`
+	ShutdownTimeout     time.Duration `envconfig:"SHUTDOWN_TIMEOUT" default:"30s"`
+	SessionCookieSecure bool          `envconfig:"SESSION_COOKIE_SECURE" default:"true"`
 }
 
 // NewConfig читает конфигурацию сервера из переменных окружения.

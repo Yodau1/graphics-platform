@@ -15,6 +15,7 @@ import (
 type UsersHTTPHandler struct {
 	usersService         UsersService
 	requireAuthenticated core_http_middleware.Middleware
+	sessionCookieSecure  bool
 }
 
 type UsersService interface {
@@ -48,7 +49,7 @@ type UsersService interface {
 	) error
 	BecomeAuthor(
 		ctx context.Context,
-		token string,
+		token uuid.UUID,
 	) (domain.User, error)
 	GetUsers(
 		ctx context.Context,
@@ -65,10 +66,12 @@ type UsersService interface {
 func NewUsersHTTPHandler(
 	usersService UsersService,
 	requireAuthenticated core_http_middleware.Middleware,
+	sessionCookieSecure bool,
 ) *UsersHTTPHandler {
 	return &UsersHTTPHandler{
-		usersService:         usersService,
-		requireAuthenticated: requireAuthenticated,
+		usersService:         usersService,         // Выполняет операции пользователя
+		requireAuthenticated: requireAuthenticated, // Проверяет сессию
+		sessionCookieSecure:  sessionCookieSecure,  // Значение Secure для cookie
 	}
 }
 
@@ -118,9 +121,10 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 			Handler: h.Logout,
 		},
 		{
-			Method:  http.MethodPost,
-			Path:    "/users/me/author",
-			Handler: h.BecomeAuthor,
+			Method:     http.MethodPost,
+			Path:       "/users/me/author",
+			Handler:    h.BecomeAuthor,
+			Middleware: []core_http_middleware.Middleware{h.requireAuthenticated}, // читаем cookie и проверяем сессию
 		},
 		{
 			Method:     http.MethodGet,

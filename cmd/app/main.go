@@ -62,7 +62,8 @@ func main() {
 	usersRepository := users_postgres_repository.NewUsersRepository(postgresPool)
 	usersService := users_service.NewUsersService(usersRepository)
 	requireAuthenticated := core_http_middleware.RequireAuthenticatedUser(usersService)
-	usersHTTPHandler := users_transport_http.NewUsersHTTPHandler(usersService, requireAuthenticated)
+	httpConfig := core_http_server.NewConfigMust()
+	usersHTTPHandler := users_transport_http.NewUsersHTTPHandler(usersService, requireAuthenticated, httpConfig.SessionCookieSecure)
 
 	resourcesRepository := resources_postgres_repository.NewResourcesRepository(postgresPool)
 	resourcesService := resources_service.NewResourcesService(resourcesRepository, resourceFileStorage)
@@ -73,12 +74,13 @@ func main() {
 	categoriesHTTPHandler := categories_transport_http.NewCategoriesHTTPHandler(categoriesService, requireAuthenticated)
 
 	httpServer := core_http_server.NewHTTPServer(
-		core_http_server.NewConfigMust(),
+		httpConfig,
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
 		core_http_middleware.Trace(),
 		core_http_middleware.Panic(),
+		core_http_middleware.ProtectCrossOriginRequests(),
 	)
 
 	apiV1 := core_http_server.NewAPIVersionRouter(core_http_server.APIVersion1)
