@@ -3,12 +3,12 @@ package core_http_middleware
 import (
 	"context"
 	"net/http"
-	"strings"
 
 	"github.com/Yodau1/graphics-platform/internal/core/domain"
 	core_errors "github.com/Yodau1/graphics-platform/internal/core/errors"
 	core_logger "github.com/Yodau1/graphics-platform/internal/core/logger"
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
+	core_http_session "github.com/Yodau1/graphics-platform/internal/core/transport/http/session"
 )
 
 type SessionAuthenticator interface {
@@ -27,14 +27,15 @@ func RequireAuthenticatedUser(authenticator SessionAuthenticator) Middleware {
 			log := core_logger.FromContext(ctx)
 			responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-			// Заголовок должен содержать схему Bearer и сам токен
-			parts := strings.Fields(r.Header.Get("Authorization"))
-			if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-				responseHandler.ErrorResponse(core_errors.ErrUnauthorized, "bearer token required")
+			// Cookie ищет в запросе cookie с именем session_token
+			cookie, err := r.Cookie(core_http_session.CookieName)
+			if err != nil || cookie.Value == "" {
+				responseHandler.ErrorResponse(core_errors.ErrUnauthorized, "session cookie required")
 				return
 			}
 
-			user, err := authenticator.Authenticate(ctx, parts[1])
+			// Authenticate хеширует токен и проверяет сессию в PostgreSQL
+			user, err := authenticator.Authenticate(ctx, cookie.Value)
 			if err != nil {
 				responseHandler.ErrorResponse(err, "failed to authenticate user")
 				return

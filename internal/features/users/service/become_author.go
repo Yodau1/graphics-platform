@@ -5,20 +5,15 @@ import (
 	"fmt"
 
 	"github.com/Yodau1/graphics-platform/internal/core/domain"
+	"github.com/google/uuid"
 )
 
-func (s *UsersService) BecomeAuthor(ctx context.Context, token string) (domain.User, error) {
-
-	user, err := s.Authenticate(ctx, token)
+// Включает роль автора для пользователя, чей ID передали через HTTP-слой
+func (s *UsersService) BecomeAuthor(ctx context.Context, id uuid.UUID) (domain.User, error) {
+	updatedUser, err := s.usersRepository.BecomeAuthor(ctx, id)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("authenticate user: %w", err)
-	}
-
-	updatedUser, err := s.usersRepository.BecomeAuthor(ctx, user.ID)
-	if err != nil {
-		return domain.User{}, fmt.Errorf("updated user role: %w", err)
+		return domain.User{}, fmt.Errorf("update user role: %w", err)
 	}
 
 	return updatedUser, nil
-
 }
