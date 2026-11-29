@@ -28,7 +28,7 @@ func (r *ResourcesRepository) ReplaceResourceFile(
 			WHERE r.id = $1
 			  AND r.author_id = $2
 			  AND r.version = $3
-			  AND r.status <> 'archived'
+			  AND r.status = $11
 			  AND f.resource_id = r.id
 			  AND f.id = $4
 			  AND f.storage_key = $5
@@ -57,6 +57,7 @@ func (r *ResourcesRepository) ReplaceResourceFile(
 		newFile.OriginalName,
 		newFile.Format,
 		newFile.SizeBytes,
+		string(resource.Status),
 	)
 	if err != nil {
 		return fmt.Errorf("replace resource file: %w", err)

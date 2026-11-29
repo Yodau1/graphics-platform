@@ -25,7 +25,6 @@ func (r *ResourcesRepository) HideResource(
 		WITH hidden_resource AS (
 			UPDATE graphics.resources
 			SET status = 'hidden',
-				version = version + 1,
 				updated_at = CURRENT_TIMESTAMP
 			WHERE id = $1 AND version = $3 AND status = 'published'
 			RETURNING id, version, author_id, category_id, title, description, status, created_at, updated_at

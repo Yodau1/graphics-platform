@@ -26,7 +26,7 @@ func (r *ResourcesRepository) SaveResourceFile(
 			WHERE id = $1
 			  AND author_id = $2
 			  AND version = $3
-			  AND status <> 'archived'
+			  AND status = $11
 			RETURNING id
 		)
 		INSERT INTO graphics.resource_files (
@@ -50,6 +50,7 @@ func (r *ResourcesRepository) SaveResourceFile(
 		file.OriginalName,
 		file.Format,
 		file.SizeBytes,
+		string(resource.Status),
 	)
 	if err != nil {
 		return fmt.Errorf("save resource file metadata: %w", err)

@@ -31,7 +31,6 @@ func (r *ResourcesRepository) ReviewResource(
 			        WHEN 'approved' THEN 'published'
 			        WHEN 'rejected' THEN 'rejected'
 			    END,
-			    version = version + 1,
 			    updated_at = CURRENT_TIMESTAMP
 			WHERE id = $1 AND version = $3 AND status = 'pending'
 			RETURNING id, version, author_id, category_id, title, description,

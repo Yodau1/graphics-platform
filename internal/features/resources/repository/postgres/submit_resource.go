@@ -18,18 +18,24 @@ func (r *ResourcesRepository) SubmitResource(ctx context.Context, resource domai
 	query := `
 		UPDATE graphics.resources AS r
 		SET status = 'pending',
-    		version = r.version + 1,
     		updated_at = CURRENT_TIMESTAMP
 		WHERE r.id = $1
   		AND r.author_id = $2
   		AND r.version = $3
   		AND r.status = 'draft'
+		-- У этой редакции ещё не должно быть решения модератора
+		AND NOT EXISTS (
+			SELECT 1
+			FROM graphics.moderation_reviews AS mr
+			WHERE mr.resource_id = r.id
+				AND mr.reviewed_version = r.version
+		)
   		AND EXISTS (
-      		SELECT 1
-      		FROM graphics.resource_files AS f
-      		WHERE f.resource_id = r.id
-        		AND f.kind = 'original'
-        		AND f.retired_at IS NULL
+			SELECT 1
+			FROM graphics.resource_files AS f
+			WHERE f.resource_id = r.id
+				AND f.kind = 'original'
+				AND f.retired_at IS NULL
   		)
 	RETURNING id, version, author_id, category_id, title, description,
           	status, created_at, updated_at;

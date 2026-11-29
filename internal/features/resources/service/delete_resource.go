@@ -27,11 +27,13 @@ func (s *ResourcesService) DeleteResource(
 		return core_errors.ErrNotFound
 	}
 
-	if !resource.Archive() {
+	// Повторная архивация уже архивной карточки завершается успешно
+	if resource.Status == domain.ResourceStatusArchived {
 		return nil
 	}
 
-	if _, err := s.resourcesRepository.UpdateResource(ctx, resource); err != nil {
+	// Передаём карточку с исходным статусом для проверки в WHERE
+	if err := s.resourcesRepository.ArchiveResource(ctx, resource); err != nil {
 		return fmt.Errorf("archive resource in repository: %w", err)
 	}
 

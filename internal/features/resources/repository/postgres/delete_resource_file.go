@@ -34,7 +34,7 @@ func (r *ResourcesRepository) DeleteResourceFile(
 			WHERE id = $1
 			  AND author_id = $2
 			  AND version = $3
-			  AND status <> 'archived'
+			  AND status = $6
 			  AND EXISTS (SELECT 1 FROM active_file)
 			RETURNING id
 		),
@@ -58,6 +58,7 @@ func (r *ResourcesRepository) DeleteResourceFile(
 		resource.Version,
 		fileID,
 		updatedAt,
+		string(resource.Status),
 	)
 
 	var fileFound, fileRetired bool

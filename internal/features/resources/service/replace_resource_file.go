@@ -1,10 +1,13 @@
 package resources_service
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log"
+	"os"
 
 	"github.com/google/uuid"
 
@@ -32,8 +35,8 @@ func (s *ResourcesService) ReplaceResourceFile(
 	if resource.AuthorID != user.ID {
 		return domain.ResourceFile{}, core_errors.ErrNotFound
 	}
-	if resource.Status == domain.ResourceStatusArchived {
-		return domain.ResourceFile{}, fmt.Errorf("resource is archived: %w", core_errors.ErrConflict)
+	if err := resource.ValidateContentEdit(); err != nil {
+		return domain.ResourceFile{}, err
 	}
 
 	oldFile, err := s.resourcesRepository.GetResourceFile(ctx, resourceID, fileID)
@@ -45,6 +48,19 @@ func (s *ResourcesService) ReplaceResourceFile(
 	originalName, format, err := validateResourceFile(oldFile.Kind, originalName, data)
 	if err != nil {
 		return domain.ResourceFile{}, err
+	}
+
+	// Сравниваем байты только тогда, когда имя, формат и размер уже совпали.
+	if oldFile.OriginalName == originalName &&
+		oldFile.Format == format &&
+		oldFile.SizeBytes == int64(len(data)) {
+		same, err := s.sameResourceFileContent(ctx, oldFile.StorageKey, data)
+		if err != nil {
+			return domain.ResourceFile{}, err
+		}
+		if same {
+			return oldFile, nil // Такой же файл не создаёт новую редакцию.
+		}
 	}
 
 	// Генерирует свободный ключ хранения для новых байтов.
@@ -75,4 +91,24 @@ func (s *ResourcesService) ReplaceResourceFile(
 	newFile.CreatedAt = oldFile.CreatedAt
 
 	return newFile, nil
+}
+
+// sameResourceFileContent сравнивает новую загрузку с текущим файлом.
+func (s *ResourcesService) sameResourceFileContent(ctx context.Context, key string, data []byte) (bool, error) {
+	content, err := s.fileStorage.OpenFile(ctx, key)
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil // Если байты отсутствуют на диске, замена может восстановить файл
+	}
+	if err != nil {
+		return false, fmt.Errorf("open current resource file: %w", err)
+	}
+	defer content.Close() // Закрываем текущий файл перед возвратом из функции
+
+	// LimitReader ограничивает чтение. Лишний байт позволит заметить более длинный файл
+	current, err := io.ReadAll(io.LimitReader(content, int64(len(data))+1))
+	if err != nil {
+		return false, fmt.Errorf("read current resource file: %w", err)
+	}
+
+	return bytes.Equal(current, data), nil // Equal проверяет точное совпадение байтов
 }

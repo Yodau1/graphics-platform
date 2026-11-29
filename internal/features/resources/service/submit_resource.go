@@ -20,6 +20,11 @@ func (s *ResourcesService) SubmitResource(ctx context.Context, user domain.User,
 		return domain.Resource{}, fmt.Errorf("get resource fot submission: %w", err)
 	}
 
+	// Отклонённую редакцию можно отправить снова после правки, которая создаст новый draft
+	if resource.Status == domain.ResourceStatusRejected {
+		return domain.Resource{}, fmt.Errorf("edit rejected resource before resubmitting: %w", core_errors.ErrConflict)
+	}
+
 	//Передаем репозиторию, для изменения статуса на "отправленный"
 	submittedResource, err := s.resourcesRepository.SubmitResource(ctx, resource)
 	if err != nil {
