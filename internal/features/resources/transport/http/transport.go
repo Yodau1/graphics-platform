@@ -114,6 +114,11 @@ type ResourcesService interface {
 		resourceID uuid.UUID,
 		fileID uuid.UUID,
 	) (domain.ResourceFile, io.ReadSeekCloser, error)
+	GetResourceReview(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+	) (domain.ResourceReview, error)
 }
 
 type SessionAuthenticator interface {
@@ -244,6 +249,12 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodGet,
 			Path:       "/resources/{id}/previews/{fileId}",
 			Handler:    h.GetResourcePreview,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/resources/{id}/review",
+			Handler:    h.GetResourceReview,
 			Middleware: auth,
 		},
 	}

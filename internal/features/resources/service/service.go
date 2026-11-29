@@ -93,6 +93,10 @@ type ResourcesRepository interface {
 		version int64,
 		reason string,
 	) (domain.Resource, error)
+	GetResourceReview(
+		ctx context.Context,
+		resourceID uuid.UUID,
+	) (domain.ResourceReview, error)
 }
 
 type ResourceFileStorage interface {
