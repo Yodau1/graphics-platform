@@ -31,8 +31,8 @@ func (s *ResourcesService) DeleteResourceFile(
 		return core_errors.ErrNotFound
 	}
 
-	if resource.Status == domain.ResourceStatusArchived {
-		return fmt.Errorf("resource is archived: %w", core_errors.ErrConflict)
+	if err := resource.ValidateContentEdit(); err != nil {
+		return err
 	}
 
 	if err := s.resourcesRepository.DeleteResourceFile(ctx, resource, fileID); err != nil {

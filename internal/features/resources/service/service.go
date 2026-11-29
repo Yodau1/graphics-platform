@@ -25,6 +25,7 @@ type ResourcesRepository interface {
 	UpdateResource(
 		ctx context.Context,
 		resource domain.Resource,
+		expectedStatus domain.ResourceStatus,
 	) (domain.Resource, error)
 	SaveResourceFile(
 		ctx context.Context,
@@ -97,6 +98,10 @@ type ResourcesRepository interface {
 		ctx context.Context,
 		resourceID uuid.UUID,
 	) (domain.ResourceReview, error)
+	ArchiveResource(
+		ctx context.Context,
+		resource domain.Resource,
+	) error
 }
 
 type ResourceFileStorage interface {

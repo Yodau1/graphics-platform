@@ -39,8 +39,8 @@ func (s *ResourcesService) UploadResourceFile(
 	if resource.AuthorID != user.ID {
 		return domain.ResourceFile{}, core_errors.ErrNotFound
 	}
-	if resource.Status == domain.ResourceStatusArchived {
-		return domain.ResourceFile{}, fmt.Errorf("resource is archived: %w", core_errors.ErrConflict)
+	if err := resource.ValidateContentEdit(); err != nil {
+		return domain.ResourceFile{}, err
 	}
 
 	originalName, format, err := validateResourceFile(kind, originalName, data)

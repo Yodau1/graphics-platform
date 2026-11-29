@@ -138,50 +138,56 @@ func (p *ResourcePatch) Validate() error {
 	return nil
 }
 
-func (r *Resource) ApplyPatch(patch ResourcePatch) error {
+// ApplyPatch возвращает true, если содержимое карточки действительно изменилось.
+func (r *Resource) ApplyPatch(patch ResourcePatch) (bool, error) {
+	// Validate проверяет, что передано хотя бы одно поле и значения допустимы для PATCH
 	if err := patch.Validate(); err != nil {
-		return fmt.Errorf("validate resource patch: %w", err)
+		return false, fmt.Errorf("validate resource patch: %w", err)
 	}
 
-	if r.Status == ResourceStatusArchived {
-		return fmt.Errorf("archived resource cannot be edited: %w", core_errors.ErrConflict)
+	// Проверяем статус до применения правок.
+	if err := r.ValidateContentEdit(); err != nil {
+		return false, err
 	}
 
 	tmp := *r
 
 	if patch.CategoryID.Set {
-		tmp.CategoryID = *patch.CategoryID.Value
+		tmp.CategoryID = *patch.CategoryID.Value // Применяем только переданную категорию
 	}
-
 	if patch.Title.Set {
 		tmp.Title = strings.TrimSpace(*patch.Title.Value)
 	}
-
 	if patch.Description.Set {
-		tmp.Description = *patch.Description.Value
+		tmp.Description = *patch.Description.Value // Пустое описание тоже допустимо
 	}
 
+	// Validate проверяет карточку целиком после применения переданных полей
 	if err := tmp.Validate(); err != nil {
-		return fmt.Errorf("validate patched resource: %w", err)
+		return false, fmt.Errorf("validate patched resource: %w", err)
 	}
 
-	tmp.Status = ResourceStatusDraft
+	// Сравниваем уже нормализованные значения.
+	// При совпадении сохраняем исходный статус
+	if tmp.CategoryID == r.CategoryID && tmp.Title == r.Title && tmp.Description == r.Description {
+		return false, nil
+	}
+
+	tmp.Status = ResourceStatusDraft // Изменённая редакция должна пройти повторную проверку
 	updatedAt := time.Now().UTC()
 	tmp.UpdatedAt = &updatedAt
 	*r = tmp
 
-	return nil
+	return true, nil
 }
 
-// Переводит карточку в архив
-func (r *Resource) Archive() bool {
-	if r.Status == ResourceStatusArchived {
-		return false
+// ValidateContentEdit проверяет, можно ли менять поля и файлы карточки
+func (r Resource) ValidateContentEdit() error {
+	switch r.Status {
+	case ResourceStatusDraft, ResourceStatusRejected, ResourceStatusPublished, ResourceStatusHidden:
+		return nil // Из этих состояний правка может создать новую редакцию
+	default:
+		// В pending и archived содержимое менять нельзя
+		return fmt.Errorf("resource content cannot be edited in status %s: %w", r.Status, core_errors.ErrConflict)
 	}
-
-	r.Status = ResourceStatusArchived
-	updatedAt := time.Now().UTC()
-	r.UpdatedAt = &updatedAt
-
-	return true
 }

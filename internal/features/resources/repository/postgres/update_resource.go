@@ -14,6 +14,7 @@ import (
 func (r *ResourcesRepository) UpdateResource(
 	ctx context.Context,
 	resource domain.Resource,
+	expectedStatus domain.ResourceStatus,
 ) (domain.Resource, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
@@ -26,7 +27,7 @@ func (r *ResourcesRepository) UpdateResource(
 		    status = $4,
 		    updated_at = $5,
 		    version = version + 1
-		WHERE id = $6 AND version = $7
+		WHERE id = $6 AND version = $7 AND status = $8
 		RETURNING id, version, author_id, category_id, title, description,
 		          status, created_at, updated_at;
 	`
@@ -41,6 +42,7 @@ func (r *ResourcesRepository) UpdateResource(
 		resource.UpdatedAt,
 		resource.ID,
 		resource.Version,
+		string(expectedStatus), // $8 — статус, который сервис прочитал до правки.
 	)
 
 	var model ResourceModel

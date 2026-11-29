@@ -28,11 +28,18 @@ func (s *ResourcesService) PatchResource(
 		return domain.Resource{}, core_errors.ErrNotFound
 	}
 
-	if err := resource.ApplyPatch(patch); err != nil {
+	// Запоминаем статус из БД до того, как ApplyPatch установит draft
+	expectedStatus := resource.Status
+	changed, err := resource.ApplyPatch(patch)
+	if err != nil {
 		return domain.Resource{}, fmt.Errorf("apply resource patch: %w", err)
 	}
 
-	patchedResource, err := s.resourcesRepository.UpdateResource(ctx, resource)
+	if !changed {
+		return resource, nil
+	}
+
+	patchedResource, err := s.resourcesRepository.UpdateResource(ctx, resource, expectedStatus)
 	if err != nil {
 		return domain.Resource{}, fmt.Errorf("update resource in repository: %w", err)
 	}
