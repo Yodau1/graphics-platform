@@ -2,9 +2,11 @@ package resources_transport_http
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
+	"github.com/Yodau1/graphics-platform/internal/core/domain"
 	core_logger "github.com/Yodau1/graphics-platform/internal/core/logger"
 	core_http_request "github.com/Yodau1/graphics-platform/internal/core/transport/http/request"
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
@@ -33,6 +35,18 @@ func (h *ResourcesHTTPHandler) GetPublishedPreview(rw http.ResponseWriter, r *ht
 		responseHandler.ErrorResponse(err, "failed to get published preview")
 		return
 	}
+
+	serveResourcePreview(rw, r, responseHandler, file, content)
+
+}
+
+// Выносим в отдельную функцию, чтобы потом использовать в /http/get_resource_preview.go для получения предпросмотра перед отправкой карточки
+func serveResourcePreview(
+	w http.ResponseWriter, r *http.Request,
+	responseHandler *core_http_response.HTTPResponseHandler,
+	file domain.ResourceFile,
+	content io.ReadSeekCloser,
+) {
 	defer content.Close()
 
 	// Выбираем тип ответа по формату, который сервер определил при загрузке
@@ -50,13 +64,13 @@ func (h *ResourcesHTTPHandler) GetPublishedPreview(rw http.ResponseWriter, r *ht
 		return
 	}
 
-	rw.Header().Set("Content-Type", contentType)
+	w.Header().Set("Content-Type", contentType)
 	//nosniff - браузер не будет пытаться угадать тип, а будет учитывать contentType
-	rw.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	//просит браузер не сохранять ответ в кэше
-	rw.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Cache-Control", "no-store")
 
 	// ServeContent читает файл и отправляет байты, в том числе по запросам Range.
 	// Нулевое время отключает Last-Modified: при замене файла его CreatedAt сохраняется
-	http.ServeContent(rw, r, file.OriginalName, time.Time{}, content)
+	http.ServeContent(w, r, file.OriginalName, time.Time{}, content)
 }

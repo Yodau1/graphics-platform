@@ -107,6 +107,13 @@ type ResourcesService interface {
 		version int64,
 		reason string,
 	) (domain.Resource, error)
+	//Закрытый предпросмотр карточки
+	GetResourcePreview(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+		fileID uuid.UUID,
+	) (domain.ResourceFile, io.ReadSeekCloser, error)
 }
 
 type SessionAuthenticator interface {
@@ -232,6 +239,12 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Path:       "/moderation/resources/{id}/hide",
 			Handler:    h.HideResource,
 			Middleware: adminMiddleware,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/resources/{id}/previews/{fileId}",
+			Handler:    h.GetResourcePreview,
+			Middleware: auth,
 		},
 	}
 }
