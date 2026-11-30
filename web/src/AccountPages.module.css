@@ -1,0 +1,287 @@
+.page {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 5vw, 3rem);
+}
+
+/* Вход и регистрация используют более узкую колонку. */
+.compact {
+  max-width: 30rem;
+}
+
+.page h1 {
+  margin: 0.75rem 0 1.25rem;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.panel,
+.form,
+.list li {
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #dce3ef;
+  border-radius: 0.75rem;
+}
+
+.form,
+.form label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.form {
+  gap: 1rem;
+}
+
+.form label {
+  font-weight: 600;
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #a5b3c9;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font-weight: 400;
+}
+
+.form textarea {
+  resize: vertical;
+  font: inherit;
+}
+
+/* Один класс для основных кнопок и ссылок в виде кнопки. */
+.primary {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #194caa;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary:hover {
+  background: #143d88;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.message {
+  color: #4b5b73;
+}
+
+.form p {
+  margin: 0;
+}
+
+/* На узком экране кнопка создания может перейти под заголовок. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block: 0.75rem 1.25rem;
+}
+
+.toolbar h1 {
+  margin: 0;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.list h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.status {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #e6edf7;
+  color: #20467c;
+  font-size: 0.875rem;
+}
+
+.account h2,
+.toolbar h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Кнопки стоят рядом и переносятся на узком экране. */
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.secondary {
+  padding: 0.6rem 1rem;
+  border: 1px solid #a5b3c9;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1a263b;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary:hover {
+  background: #e6edf7;
+}
+
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.resourceMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.resourceDescription {
+  margin: 1rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.filesSection {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.filesSection h2,
+.filesSection .panel {
+  margin: 0;
+}
+
+.list .fileItem {
+  display: grid;
+  justify-content: stretch;
+}
+
+.fileInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.coverPreview {
+  display: block;
+  max-width: min(100%, 20rem);
+  max-height: 14rem;
+  width: auto;
+  height: auto;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.form select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #a5b3c9;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.modelPreview {
+  display: block;
+  width: 100%;
+  height: clamp(15rem, 45vw, 24rem);
+  border-radius: 0.5rem;
+  background: #f3f6fb;
+}
+
+.publicCover {
+  display: block;
+  max-width: 100%;
+  max-height: 26rem;
+  width: auto;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.primary,
+.secondary,
+.danger {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  min-height: 2.6rem;
+  text-decoration: none;
+}
+
+.danger {
+  padding: 0.6rem 1rem;
+  border: 1px solid #efcaca;
+  border-radius: 0.5rem;
+  background: #fff5f5;
+  color: #8c2727;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger:hover {
+  background: #ffe8e8;
+}
+
+.danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.form h2,
+.form h3,
+.panel h2,
+.panel h3 {
+  margin-block: 0 0.5rem;
+}
+
+.form input[type='file'] {
+  min-width: 0;
+}

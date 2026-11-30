@@ -1,0 +1,228 @@
+:root {
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #1a263b;
+  background: #f3f6fb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: #194caa;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+/* Показываем, какой элемент выбран при переходе клавишей Tab. */
+:focus-visible {
+  outline: 3px solid #2468cc;
+  outline-offset: 3px;
+}
+
+.site-header {
+  border-bottom: 1px solid #dce3ef;
+  background: #fff;
+}
+
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  width: min(100% - 2rem, 64rem);
+  min-height: 4.25rem;
+  padding-block: 0.75rem;
+  margin-inline: auto;
+}
+
+.site-brand {
+  color: #1a263b;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.site-nav,
+.section-tabs,
+.pagination,
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.site-nav a,
+.section-tabs a {
+  display: inline-block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.site-nav a:hover,
+.section-tabs a:hover {
+  background: #f3f6fb;
+}
+
+.site-nav [aria-current='page'],
+.section-tabs [aria-current='page'] {
+  background: #e6edf7;
+  color: #163c78;
+  font-weight: 650;
+}
+
+.section-tabs {
+  margin-block: 0.75rem 1.5rem;
+  border-bottom: 1px solid #dce3ef;
+  padding-bottom: 0.75rem;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.stack > h2,
+.stack > p {
+  margin: 0;
+}
+
+form.catalog-filters {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.catalog-grid,
+.file-grid,
+.users-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.catalog-grid,
+.file-grid,
+.preview-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.catalog-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.catalog-grid li,
+.file-grid li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.catalog-grid li h2 {
+  font-size: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.catalog-grid li p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  color: #4b5b73;
+}
+
+.preview-grid {
+  align-items: start;
+}
+
+.pagination {
+  margin-top: 1.5rem;
+  justify-content: center;
+}
+
+.profile-grid,
+.admin-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 1rem;
+}
+
+.profile-fields {
+  display: grid;
+  gap: 0.35rem 1rem;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.profile-fields dt {
+  color: #4b5b73;
+}
+
+.profile-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+ul.profile-list {
+  margin-top: 1rem;
+}
+
+form.inline-form {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.user-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.user-row p {
+  margin-block: 0.25rem 0.45rem;
+}
+
+main h1 {
+  overflow-wrap: anywhere;
+}
+
+[role='alert'] {
+  color: #902626;
+}
+
+@media (max-width: 48rem) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  form.catalog-filters,
+  .profile-grid,
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 32rem) {
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}

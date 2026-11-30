@@ -1,0 +1,114 @@
+import { useEffect, useState, type SubmitEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import type { Resource } from './resourceTypes'
+import styles from './CreateResourcePage.module.css'
+
+// Для выпадающего списка из ответа Go нужны ID и название категории.
+type Category = { id: string; name: string }
+
+export default function CreateResourcePage() {
+  const navigate = useNavigate()
+  const [categories, setCategories] = useState<Category[] | null>(null)
+  const [categoriesFailed, setCategoriesFailed] = useState(false)
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+
+  // Загружаем категории при открытии страницы.
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetch('/api/v1/categories', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return response.json()
+      })
+      .then(setCategories)
+      .catch(() => {
+        if (!controller.signal.aborted) setCategoriesFailed(true)
+      })
+
+    return () => controller.abort() // Отменяем запрос, если пользователь ушёл.
+  }, [])
+
+  async function createResource(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault() // Форма отправляется через fetch без перезагрузки страницы.
+
+    // FormData читает поля по атрибутам name. Получаем title, category_id и description.
+    const fields = Object.fromEntries(new FormData(event.currentTarget))
+    setError('')
+    setPending(true)
+
+    try {
+      // Vite передаст запрос в Go, а браузер приложит cookie сессии.
+      const response = await fetch('/api/v1/resources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+      })
+
+      if (response.status === 401) {
+        navigate('/login', { replace: true }) // Сессии нет или она истекла.
+        return
+      }
+
+      if (response.status === 403) {
+        setError('Создавать карточки может только автор.')
+        return
+      }
+
+      if (!response.ok) {
+        setError(`Не удалось создать карточку (HTTP ${response.status}).`)
+        return
+      }
+
+      // Сервер возвращает ID созданного черновика. Открываем его карточку.
+      const resource: Resource = await response.json()
+      navigate(`/my-resources/${resource.id}`, { replace: true })
+    } catch {
+      setError('Не удалось связаться с сервером.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const hasCategories = (categories?.length ?? 0) > 0
+
+  return (
+    <main className={styles.page}>
+      <Link to="/my-resources">← Профиль</Link>
+      <h1>Новая карточка</h1>
+
+      <form className={styles.form} onSubmit={createResource}>
+        <label>
+          Название
+          <input name="title" required maxLength={100} />
+        </label>
+
+        <label>
+          Категория
+          <select name="category_id" defaultValue="" required disabled={!hasCategories}>
+            <option value="" disabled>Выбери категорию</option>
+            {categories?.map((category) => (
+              <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+          </select>
+        </label>
+
+        {categoriesFailed && <p role="alert">Не удалось загрузить категории.</p>}
+        {!categoriesFailed && categories === null && <p role="status">Загружаем категории…</p>}
+        {categories?.length === 0 && <p>Добавить категорию может администратор.</p>}
+
+        <label>
+          Описание
+          <textarea name="description" rows={4} />
+        </label>
+
+        {error && <p className={styles.error} role="alert">{error}</p>}
+
+        <button type="submit" disabled={!hasCategories || pending}>
+          {pending ? 'Сохраняем…' : 'Создать черновик'}
+        </button>
+      </form>
+    </main>
+  )
+}

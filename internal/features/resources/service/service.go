@@ -102,6 +102,10 @@ type ResourcesRepository interface {
 		ctx context.Context,
 		resource domain.Resource,
 	) error
+	GetArchivedResources(
+		ctx context.Context,
+		authorID *uuid.UUID,
+	) ([]domain.Resource, error)
 }
 
 type ResourceFileStorage interface {

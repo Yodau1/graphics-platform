@@ -138,5 +138,11 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 			Handler:    h.PatchUserStatus,
 			Middleware: adminMiddleware,
 		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/users/me",
+			Handler:    h.GetMe,
+			Middleware: []core_http_middleware.Middleware{h.requireAuthenticated},
+		},
 	}
 }

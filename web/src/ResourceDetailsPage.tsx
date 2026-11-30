@@ -1,0 +1,139 @@
+import { useState } from 'react'
+import { Link, NavLink, useParams } from 'react-router'
+import { ApiError, message, request } from './api'
+import { useLoad } from './useLoad'
+import { useSession } from './session'
+import { resourceStatusLabel } from './resourceStatus'
+import ResourceFilesSection from './ResourceFilesSection'
+import ResourceReviewForm from './ResourceReviewForm'
+import ResourceReviewResult from './ResourceReviewResult'
+import ResourceAuthorActions from './ResourceAuthorActions'
+import HideResourceForm from './HideResourceForm'
+import type { Resource, ResourceFile } from './resourceTypes'
+import styles from './AccountPages.module.css'
+
+type Section = 'overview' | 'files' | 'edit' | 'review' | 'hide'
+
+export default function ResourceDetailsPage({ section, moderation = false }: {
+  section: Section
+  moderation?: boolean
+}) {
+  const { id = '' } = useParams()
+  const { session } = useSession()
+  const [revision, setRevision] = useState(0)
+  const apiPath = `/resources/${encodeURIComponent(id)}`
+  const result = useLoad<Resource>(apiPath, revision)
+  const resource = result.state === 'ready' ? result.data : null
+  const base = `${moderation ? '/moderation' : '/my-resources'}/${encodeURIComponent(id)}`
+  const user = session.state === 'ready' ? session.user : null
+  const isAuthor = user?.role === 'author' && user.id === resource?.author_id
+  const canEdit = isAuthor && !!resource && ['draft', 'rejected', 'published', 'hidden'].includes(resource.status)
+  const canManage = isAuthor && resource?.status !== 'archived'
+  const readOnly = section === 'edit' && !canManage
+
+  function reload() {
+    setRevision((previous) => previous + 1)
+  }
+
+  return (
+    <main className={styles.page}>
+      <Link to={moderation ? '/moderation' : '/my-resources'}>
+        {moderation ? '← Очередь модерации' : '← Профиль'}
+      </Link>
+      <h1>{resource?.title ?? 'Карточка ресурса'}</h1>
+
+      {result.state === 'loading' && <p role="status">Загрузка…</p>}
+      {result.state === 'error' && <p className={styles.panel} role="alert">
+        {result.error instanceof ApiError && result.error.status === 404
+          ? 'Карточка не найдена или недоступна.'
+          : message(result.error, 'Не удалось загрузить карточку')}
+      </p>}
+
+      {resource && <>
+        <p className={styles.resourceMeta}>
+          <span className={styles.status}>{resourceStatusLabel(resource.status)}</span>
+          <span>Редакция {resource.version}</span>
+        </p>
+
+        {/* У каждого раздела свой URL. Обратный переход браузера возвращает предыдущий раздел. */}
+        <nav className="section-tabs" aria-label="Разделы карточки">
+          <NavLink to={base} end>Сведения</NavLink>
+          <NavLink to={`${base}/files`}>Файлы и превью</NavLink>
+          {canManage && <NavLink to={`${base}/edit`}>Управление</NavLink>}
+          {(!moderation || resource.status === 'pending') &&
+            <NavLink to={`${base}/review`}>{moderation ? 'Принять решение' : 'Модерация'}</NavLink>}
+          {moderation && resource.status === 'published' &&
+            <NavLink to={`${base}/hide`}>Снять с публикации</NavLink>}
+        </nav>
+
+        {section === 'overview' && <section className={styles.panel}>
+          <h2>Описание</h2>
+          <p className={styles.resourceDescription}>{resource.description || 'Описание не добавлено.'}</p>
+        </section>}
+
+        {section === 'files' && (
+          <ResourceFilesSection key={resource.id} resource={resource} canEdit={canEdit} onChanged={reload} />
+        )}
+
+        {section === 'edit' && (readOnly
+          ? <p className={styles.panel}>Карточка доступна для просмотра.</p>
+          : <ResourceAuthorActions key={resource.id} resource={resource} onUpdated={reload} />)}
+
+        {section === 'review' && (moderation
+          ? resource.status === 'pending'
+            ? <ResourceReviewForm key={`${id}:${resource.version}`} resource={resource} />
+            : <p className={styles.panel}>Карточка сейчас вне очереди модерации.</p>
+          : <div className="stack">
+              <ResourceReviewResult key={resource.id} resourceId={resource.id} />
+              {isAuthor && resource.status === 'draft' &&
+                <SubmitResource resourcePath={apiPath} base={base} onSubmitted={reload} />}
+              {isAuthor && resource.status === 'rejected' && (
+                <p className={styles.panel}>Чтобы отправить новую редакцию, <Link to={`${base}/edit`}>сохрани правки</Link> или <Link to={`${base}/files`}>обнови файлы</Link>.</p>
+              )}
+            </div>
+        )}
+
+        {section === 'hide' && (moderation && resource.status === 'published'
+          ? <HideResourceForm key={`${id}:${resource.version}`} resource={resource} onHidden={reload} />
+          : <p className={styles.panel}>Снять с публикации можно опубликованную карточку.</p>)}
+      </>}
+    </main>
+  )
+}
+
+function SubmitResource({ resourcePath, base, onSubmitted }: {
+  resourcePath: string
+  base: string
+  onSubmitted: () => void
+}) {
+  const files = useLoad<ResourceFile[]>(`${resourcePath}/files`)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+  const hasOriginal = files.state === 'ready' && files.data.some((file) => file.kind === 'original')
+
+  async function submit() {
+    setSending(true)
+    setError('')
+    try {
+      await request<Resource>(`${resourcePath}/submit`, { method: 'POST' })
+      onSubmitted()
+    } catch (problem) {
+      setError(message(problem, 'Не удалось отправить карточку', 'Карточка изменилась или оригинал недоступен. Обновите страницу.'))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <section className={styles.panel}>
+      <h2>Отправка на проверку</h2>
+      {files.state === 'loading' && <p role="status">Проверяем наличие оригинала…</p>}
+      {files.state === 'error' && <p role="alert">{message(files.error, 'Не удалось проверить наличие оригинала')}</p>}
+      {files.state === 'ready' && !hasOriginal && <p><Link to={`${base}/files`}>Загрузите оригинал</Link>, чтобы отправить карточку.</p>}
+      {error && <p role="alert">{error}</p>}
+      <button className={styles.primary} disabled={!hasOriginal || sending} onClick={() => void submit()}>
+        {sending ? 'Отправляем…' : 'Отправить на проверку'}
+      </button>
+    </section>
+  )
+}
