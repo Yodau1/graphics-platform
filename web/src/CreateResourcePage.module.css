@@ -1,0 +1,68 @@
+.page {
+  width: min(100% - 2rem, 42rem);
+  margin-inline: auto;
+  padding-block: 2rem;
+}
+
+.page h1 {
+  margin: 0.75rem 0 1.25rem;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  line-height: 1.15;
+}
+
+/* Grid ставит поля друг под другом с одинаковыми отступами. */
+.form {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  background: #fff;
+  border: 1px solid #dce3ef;
+  border-radius: 0.75rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.form input,
+.form select,
+.form textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #a5b3c9;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form p {
+  margin: 0;
+}
+
+.error {
+  color: #a32626;
+}
+
+.form button {
+  justify-self: start;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #194caa;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

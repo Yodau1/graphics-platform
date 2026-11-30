@@ -60,3 +60,5 @@ app-run: env-up env-port-forward ## Запустить приложение
 
 help: ## Показать доступные команды
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+web-run: ## Запустить frontend (Vite)
+	@npm --prefix web run dev

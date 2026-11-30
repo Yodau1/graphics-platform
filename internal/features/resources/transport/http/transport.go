@@ -119,6 +119,10 @@ type ResourcesService interface {
 		user domain.User,
 		resourceID uuid.UUID,
 	) (domain.ResourceReview, error)
+	GetArchivedResources(
+		ctx context.Context,
+		user domain.User,
+	) ([]domain.Resource, error)
 }
 
 type SessionAuthenticator interface {
@@ -255,6 +259,12 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodGet,
 			Path:       "/resources/{id}/review",
 			Handler:    h.GetResourceReview,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/resources/archive",
+			Handler:    h.GetArchivedResources,
 			Middleware: auth,
 		},
 	}
