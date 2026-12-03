@@ -19,6 +19,7 @@ type ResourcesService interface {
 		categoryID uuid.UUID,
 		title string,
 		description string,
+		tagIDs []uuid.UUID,
 	) (domain.Resource, error)
 	GetResource(
 		ctx context.Context,
@@ -53,7 +54,6 @@ type ResourcesService interface {
 		user domain.User,
 		resourceID uuid.UUID,
 	) ([]domain.ResourceFile, error)
-
 	DeleteResourceFile(
 		ctx context.Context,
 		user domain.User,

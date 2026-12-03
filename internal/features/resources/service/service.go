@@ -13,6 +13,7 @@ type ResourcesRepository interface {
 	SaveResource(
 		ctx context.Context,
 		resource domain.Resource,
+		tagIDs []uuid.UUID,
 	) (domain.Resource, error)
 	GetResource(
 		ctx context.Context,
