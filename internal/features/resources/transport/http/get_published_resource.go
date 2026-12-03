@@ -20,9 +20,20 @@ type PublishedPreviewDTO struct {
 	URL    string                  `json:"url"`
 }
 
+type PublishedOriginalDTO struct {
+	ID           uuid.UUID `json:"id"`
+	OriginalName string    `json:"original_name"`
+	Format       string    `json:"format"`
+	SizeBytes    int64     `json:"size_bytes"`
+}
+
 type GetPublishedResourceResponse struct {
 	ResourceDTOResponse
-	Previews []PublishedPreviewDTO `json:"previews"`
+	AuthorName   string                 `json:"author_name"`
+	CategoryName string                 `json:"category_name"`
+	Tags         []string               `json:"tags"`
+	Originals    []PublishedOriginalDTO `json:"originals"`
+	Previews     []PublishedPreviewDTO  `json:"previews"`
 }
 
 // GetPublishedResource открывает публичную карточку со ссылками на её превью.
@@ -38,24 +49,40 @@ func (h *ResourcesHTTPHandler) GetPublishedResource(rw http.ResponseWriter, r *h
 	}
 
 	// GetPublishedResource получает карточку и метаданные её превью.
-	resource, previews, err := h.resourcesService.GetPublishedResource(ctx, resourceID)
+	published, err := h.resourcesService.GetPublishedResource(ctx, resourceID)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get published resource")
 		return
 	}
 
 	response := GetPublishedResourceResponse{
-		ResourceDTOResponse: resourceDTOFromDomain(resource),
-		Previews:            make([]PublishedPreviewDTO, len(previews)),
+		ResourceDTOResponse: resourceDTOFromDomain(published.Resource),
+		AuthorName:          published.AuthorName,
+		CategoryName:        published.CategoryName,
+		Tags:                published.Tags,
+		Originals:           make([]PublishedOriginalDTO, 0),
+		Previews:            make([]PublishedPreviewDTO, 0),
 	}
 
-	for i, preview := range previews {
-		response.Previews[i] = PublishedPreviewDTO{
-			ID:     preview.ID,
-			Kind:   preview.Kind,
-			Format: preview.Format,
-			// Sprintf подставляет два UUID в путь уже существующего обработчика файла.
-			URL: fmt.Sprintf("/api/v1/catalog/resources/%s/previews/%s", resource.ID, preview.ID),
+	// Из одного списка файлов собираем два массива для клиента.
+	for _, file := range published.Files {
+		switch file.Kind {
+		case domain.ResourceFileKindOriginal:
+			response.Originals = append(response.Originals, PublishedOriginalDTO{
+				ID:           file.ID,
+				OriginalName: file.OriginalName,
+				Format:       file.Format,
+				SizeBytes:    file.SizeBytes,
+			})
+
+		case domain.ResourceFileKindImage, domain.ResourceFileKindPreview3D:
+			response.Previews = append(response.Previews, PublishedPreviewDTO{
+				ID:     file.ID,
+				Kind:   file.Kind,
+				Format: file.Format,
+				// URL ведёт в существующий обработчик публичного превью.
+				URL: fmt.Sprintf("/api/v1/catalog/resources/%s/previews/%s", resourceID, file.ID),
+			})
 		}
 	}
 

@@ -13,6 +13,8 @@ func (r *ResourcesRepository) GetPublishedResources(
 	ctx context.Context,
 	search string,
 	categoryID *uuid.UUID,
+	tagID *uuid.UUID,
+	format string,
 	limit int,
 	offset int,
 ) ([]domain.Resource, error) {
@@ -20,21 +22,34 @@ func (r *ResourcesRepository) GetPublishedResources(
 	defer cancel()
 
 	query := `
-		SELECT id, version, author_id, category_id,
-			title, description, status, created_at, updated_at
-		FROM graphics.resources
-		WHERE status = 'published'
-			AND ($2::uuid IS NULL OR category_id = $2)
-			AND ($1 = '' OR strpos(lower(title), lower($1)) > 0)
-		ORDER BY updated_at DESC NULLS LAST, id DESC
-		LIMIT $3 OFFSET $4;
-	`
+	SELECT r.id, r.version, r.author_id, r.category_id,
+	       r.title, r.description, r.status, r.created_at, r.updated_at
+	FROM graphics.resources AS r
+	WHERE r.status = 'published'
+	  AND ($2::uuid IS NULL OR r.category_id = $2)
+	  AND ($1 = '' OR strpos(lower(r.title), lower($1)) > 0)
+	  AND ($3::uuid IS NULL OR EXISTS (
+	      SELECT 1
+	      FROM graphics.resource_tags AS rt
+	      WHERE rt.resource_id = r.id
+	        AND rt.tag_id = $3
+	  ))
+	  AND ($4::text = '' OR EXISTS (
+	      SELECT 1
+	      FROM graphics.resource_files AS f
+	      WHERE f.resource_id = r.id
+	        AND f.kind = 'original'
+	        AND f.retired_at IS NULL
+	        AND f.format = $4
+	  ))
+	ORDER BY r.updated_at DESC NULLS LAST, r.id DESC
+	LIMIT $5 OFFSET $6;
+`
 
-	rows, err := r.pool.Query(ctx, query, search, categoryID, limit, offset)
+	rows, err := r.pool.Query(ctx, query, search, categoryID, tagID, format, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("query published resources: %w", err)
 	}
-	//Освобождаем результат запроса
 	defer rows.Close()
 
 	resources := make([]domain.Resource, 0)

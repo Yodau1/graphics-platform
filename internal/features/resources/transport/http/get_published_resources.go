@@ -35,6 +35,20 @@ func (h *ResourcesHTTPHandler) GetPublishedResources(rw http.ResponseWriter, r *
 		categoryID = &id
 	}
 
+	var tagID *uuid.UUID
+	if value := params.Get("tag_id"); value != "" {
+		// Parse проверяет, что переданный идентификатор имеет формат UUID.
+		id, err := uuid.Parse(value)
+		if err != nil {
+			responseHandler.ErrorResponse(core_errors.ErrInvalidArgument, "tag_id must be a UUID")
+			return
+		}
+
+		tagID = &id
+	}
+
+	format := params.Get("format")
+
 	if value := params.Get("limit"); value != "" {
 		parsedLimit, err := strconv.Atoi(value)
 		if err != nil {
@@ -55,7 +69,7 @@ func (h *ResourcesHTTPHandler) GetPublishedResources(rw http.ResponseWriter, r *
 		offset = parsedOffset
 	}
 
-	resources, err := h.resourcesService.GetPublishedResources(ctx, search, categoryID, limit, offset)
+	resources, err := h.resourcesService.GetPublishedResources(ctx, search, categoryID, tagID, format, limit, offset)
 	if err != nil {
 		responseHandler.ErrorResponse(fmt.Errorf("get catalog page: %w", err), "failed to get published resources")
 		return

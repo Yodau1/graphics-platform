@@ -16,6 +16,8 @@ func (s *ResourcesService) GetPublishedResources(
 	ctx context.Context,
 	search string,
 	categoryID *uuid.UUID,
+	tagID *uuid.UUID,
+	format string,
 	limit int,
 	offset int,
 ) ([]domain.Resource, error) {
@@ -29,7 +31,16 @@ func (s *ResourcesService) GetPublishedResources(
 
 	search = strings.TrimSpace(search)
 
-	resources, err := s.resourcesRepository.GetPublishedResources(ctx, search, categoryID, limit, offset)
+	// Убираем пробелы по краям и приводим GLB, PNG и JPEG к значениям из БД
+	format = strings.ToLower(strings.TrimSpace(format))
+
+	switch format {
+	case "", "png", "jpeg", "glb":
+	default:
+		return nil, fmt.Errorf("format must be png, jpeg or glb: %w", core_errors.ErrInvalidArgument)
+	}
+
+	resources, err := s.resourcesRepository.GetPublishedResources(ctx, search, categoryID, tagID, format, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("get published resources from repository: %w", err)
 	}

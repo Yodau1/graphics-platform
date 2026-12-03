@@ -71,19 +71,21 @@ type ResourcesRepository interface {
 		ctx context.Context,
 		search string,
 		categoryID *uuid.UUID,
+		tagID *uuid.UUID,
+		format string,
 		limit int,
 		offset int,
 	) ([]domain.Resource, error)
 	GetPublishedResource(
 		ctx context.Context,
 		id uuid.UUID,
-	) (domain.Resource, error)
+	) (domain.PublishedResource, error)
 	GetPublishedPreview(
 		ctx context.Context,
 		resourceID uuid.UUID,
 		fileID uuid.UUID,
 	) (domain.ResourceFile, error)
-	GetPublishedPreviews(
+	GetPublishedResourceFiles(
 		ctx context.Context,
 		resourceID uuid.UUID,
 	) ([]domain.ResourceFile, error)
@@ -106,6 +108,34 @@ type ResourcesRepository interface {
 		ctx context.Context,
 		authorID *uuid.UUID,
 	) ([]domain.Resource, error)
+	GetFavoriteResources(
+		ctx context.Context,
+		userID uuid.UUID,
+	) ([]domain.Resource, error)
+	GetDownloadHistory(
+		ctx context.Context,
+		userID uuid.UUID,
+	) ([]domain.DownloadHistoryEntry, error)
+	GetPublishedOriginal(
+		ctx context.Context,
+		resourceID uuid.UUID,
+		fileID uuid.UUID,
+	) (domain.ResourceFile, error)
+	SaveDownload(
+		ctx context.Context,
+		userID uuid.UUID,
+		file domain.ResourceFile,
+	) error
+	AddFavoriteResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		resourceID uuid.UUID,
+	) (domain.Resource, error)
+	DeleteFavoriteResource(
+		ctx context.Context,
+		userID uuid.UUID,
+		resourceID uuid.UUID,
+	) error
 }
 
 type ResourceFileStorage interface {

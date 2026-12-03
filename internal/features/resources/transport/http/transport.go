@@ -88,13 +88,15 @@ type ResourcesService interface {
 		ctx context.Context,
 		search string,
 		categoryID *uuid.UUID,
+		tagID *uuid.UUID,
+		format string,
 		limit int,
 		offset int,
 	) ([]domain.Resource, error)
 	GetPublishedResource(
 		ctx context.Context,
 		id uuid.UUID,
-	) (domain.Resource, []domain.ResourceFile, error)
+	) (domain.PublishedResource, error)
 	GetPublishedPreview(
 		ctx context.Context,
 		resourceID uuid.UUID,
@@ -123,6 +125,30 @@ type ResourcesService interface {
 		ctx context.Context,
 		user domain.User,
 	) ([]domain.Resource, error)
+	GetFavoriteResources(
+		ctx context.Context,
+		user domain.User,
+	) ([]domain.Resource, error)
+	GetDownloadHistory(
+		ctx context.Context,
+		user domain.User,
+	) ([]domain.DownloadHistoryEntry, error)
+	DownloadOriginal(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+		fileID uuid.UUID,
+	) (domain.ResourceFile, io.ReadSeekCloser, error)
+	AddFavoriteResource(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+	) (domain.Resource, error)
+	DeleteFavoriteResource(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+	) error
 }
 
 type SessionAuthenticator interface {
@@ -265,6 +291,36 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodGet,
 			Path:       "/resources/archive",
 			Handler:    h.GetArchivedResources,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/users/me/favorites",
+			Handler:    h.GetFavoriteResources,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/users/me/downloads",
+			Handler:    h.GetDownloadHistory,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/catalog/resources/{id}/files/{fileId}/download",
+			Handler:    h.DownloadOriginal,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodPost,
+			Path:       "/users/me/favorites/{id}",
+			Handler:    h.AddFavoriteResource,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodDelete,
+			Path:       "/users/me/favorites/{id}",
+			Handler:    h.DeleteFavoriteResource,
 			Middleware: auth,
 		},
 	}
