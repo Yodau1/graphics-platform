@@ -9,8 +9,8 @@ import (
 	"github.com/Yodau1/graphics-platform/internal/core/domain"
 )
 
-// GetPublishedPreviews возвращает метаданные действующих превью карточки
-func (r *ResourcesRepository) GetPublishedPreviews(
+// GetPublishedResourceFiles возвращает метаданные действующих файлов
+func (r *ResourcesRepository) GetPublishedResourceFiles(
 	ctx context.Context,
 	resourceID uuid.UUID,
 ) ([]domain.ResourceFile, error) {
@@ -25,17 +25,16 @@ func (r *ResourcesRepository) GetPublishedPreviews(
 		WHERE r.id = $1
 		  AND r.status = 'published'
 		  AND f.retired_at IS NULL
-		  AND f.kind IN ('image', 'preview_3d')
 		ORDER BY f.created_at ASC, f.id ASC;
 	`
 
 	rows, err := r.pool.Query(ctx, query, resourceID)
 	if err != nil {
-		return nil, fmt.Errorf("query published previews: %w", err)
+		return nil, fmt.Errorf("query published resource files: %w", err)
 	}
 	defer rows.Close()
 
-	previews := make([]domain.ResourceFile, 0)
+	files := make([]domain.ResourceFile, 0)
 
 	for rows.Next() {
 		var (
@@ -52,16 +51,16 @@ func (r *ResourcesRepository) GetPublishedPreviews(
 			&file.SizeBytes,
 			&file.CreatedAt,
 		); err != nil {
-			return nil, fmt.Errorf("scan published preview: %w", err)
+			return nil, fmt.Errorf("scan published resource file: %w", err)
 		}
 
 		file.Kind = domain.ResourceFileKind(kind)
-		previews = append(previews, file)
+		files = append(files, file)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate published previews: %w", err)
+		return nil, fmt.Errorf("iterate published resource files: %w", err)
 	}
 
-	return previews, nil
+	return files, nil
 }

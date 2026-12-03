@@ -9,21 +9,21 @@ import (
 	"github.com/Yodau1/graphics-platform/internal/core/domain"
 )
 
-// Возвращает опубликованную карточку по ID и ее превью.
+// GetPublishedResource собирает карточку и метаданные её действующих файлов
 func (s *ResourcesService) GetPublishedResource(
 	ctx context.Context,
 	id uuid.UUID,
-) (domain.Resource, []domain.ResourceFile, error) {
-	resource, err := s.resourcesRepository.GetPublishedResource(ctx, id)
+) (domain.PublishedResource, error) {
+	published, err := s.resourcesRepository.GetPublishedResource(ctx, id)
 	if err != nil {
-		return domain.Resource{}, nil, fmt.Errorf("get published resource from repository: %w", err)
+		return domain.PublishedResource{}, fmt.Errorf("get published resource from repository: %w", err)
 	}
 
-	// GetPublishedPreviews читает метаданные изображений и GLB-превью этой карточки.
-	previews, err := s.resourcesRepository.GetPublishedPreviews(ctx, resource.ID)
+	files, err := s.resourcesRepository.GetPublishedResourceFiles(ctx, published.Resource.ID)
 	if err != nil {
-		return domain.Resource{}, nil, fmt.Errorf("get published previews from repository: %w", err)
+		return domain.PublishedResource{}, fmt.Errorf("get published resource files: %w", err)
 	}
 
-	return resource, previews, nil
+	published.Files = files
+	return published, nil
 }
