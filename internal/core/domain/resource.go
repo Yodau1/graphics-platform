@@ -1,7 +1,9 @@
 package domain
 
 import (
+	"bytes"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -33,6 +35,7 @@ type Resource struct {
 	Status      ResourceStatus
 	CreatedAt   time.Time
 	UpdatedAt   *time.Time
+	TagIDs      []uuid.UUID
 }
 
 func NewResource(
@@ -104,22 +107,25 @@ type ResourcePatch struct {
 	CategoryID  Nullable[uuid.UUID]
 	Title       Nullable[string]
 	Description Nullable[string]
+	TagIDs      Nullable[[]uuid.UUID]
 }
 
 func NewResourcePatch(
 	categoryID Nullable[uuid.UUID],
 	title Nullable[string],
 	description Nullable[string],
+	tagIDs Nullable[[]uuid.UUID],
 ) ResourcePatch {
 	return ResourcePatch{
 		CategoryID:  categoryID,
 		Title:       title,
 		Description: description,
+		TagIDs:      tagIDs,
 	}
 }
 
 func (p *ResourcePatch) Validate() error {
-	if !p.CategoryID.Set && !p.Title.Set && !p.Description.Set {
+	if !p.CategoryID.Set && !p.Title.Set && !p.Description.Set && !p.TagIDs.Set {
 		return fmt.Errorf("resource patch must include a field: %w", core_errors.ErrInvalidArgument)
 	}
 
@@ -133,6 +139,10 @@ func (p *ResourcePatch) Validate() error {
 
 	if p.Description.Set && p.Description.Value == nil {
 		return fmt.Errorf("description cannot be set to null: %w", core_errors.ErrInvalidArgument)
+	}
+
+	if p.TagIDs.Set && p.TagIDs.Value == nil {
+		return fmt.Errorf("tag_ids cannot be set to null: %w", core_errors.ErrInvalidArgument)
 	}
 
 	return nil
@@ -162,6 +172,19 @@ func (r *Resource) ApplyPatch(patch ResourcePatch) (bool, error) {
 		tmp.Description = *patch.Description.Value // Пустое описание тоже допустимо
 	}
 
+	if patch.TagIDs.Set {
+		// Clone копирует срез, чтобы сортировка не меняла данные входящего патча
+		tmp.TagIDs = slices.Clone(*patch.TagIDs.Value)
+
+		// Сортируем UUID по байтам. В GetResource теги уже читаются в таком порядке
+		slices.SortFunc(tmp.TagIDs, func(a, b uuid.UUID) int {
+			return bytes.Compare(a[:], b[:])
+		})
+
+		// Compact убирает повторы, которые после сортировки стоят рядом
+		tmp.TagIDs = slices.Compact(tmp.TagIDs)
+	}
+
 	// Validate проверяет карточку целиком после применения переданных полей
 	if err := tmp.Validate(); err != nil {
 		return false, fmt.Errorf("validate patched resource: %w", err)
@@ -169,7 +192,10 @@ func (r *Resource) ApplyPatch(patch ResourcePatch) (bool, error) {
 
 	// Сравниваем уже нормализованные значения.
 	// При совпадении сохраняем исходный статус
-	if tmp.CategoryID == r.CategoryID && tmp.Title == r.Title && tmp.Description == r.Description {
+	if tmp.CategoryID == r.CategoryID &&
+		tmp.Title == r.Title &&
+		tmp.Description == r.Description &&
+		slices.Equal(tmp.TagIDs, r.TagIDs) {
 		return false, nil
 	}
 

@@ -29,11 +29,13 @@ type PublishedOriginalDTO struct {
 
 type GetPublishedResourceResponse struct {
 	ResourceDTOResponse
-	AuthorName   string                 `json:"author_name"`
-	CategoryName string                 `json:"category_name"`
-	Tags         []string               `json:"tags"`
-	Originals    []PublishedOriginalDTO `json:"originals"`
-	Previews     []PublishedPreviewDTO  `json:"previews"`
+	AuthorName    string                 `json:"author_name"`
+	CategoryName  string                 `json:"category_name"`
+	Tags          []string               `json:"tags"`
+	Originals     []PublishedOriginalDTO `json:"originals"`
+	Previews      []PublishedPreviewDTO  `json:"previews"`
+	RatingAverage *float64               `json:"rating_average"`
+	RatingCount   int64                  `json:"rating_count"`
 }
 
 // GetPublishedResource открывает публичную карточку со ссылками на её превью.
@@ -49,7 +51,9 @@ func (h *ResourcesHTTPHandler) GetPublishedResource(rw http.ResponseWriter, r *h
 	}
 
 	// GetPublishedResource получает карточку и метаданные её превью.
-	published, err := h.resourcesService.GetPublishedResource(ctx, resourceID)
+	// ServeMux направляет HEAD в тот же обработчик. Просмотр считаем только для GET
+	countView := r.Method == http.MethodGet
+	published, err := h.resourcesService.GetPublishedResource(ctx, resourceID, countView)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get published resource")
 		return
@@ -62,6 +66,8 @@ func (h *ResourcesHTTPHandler) GetPublishedResource(rw http.ResponseWriter, r *h
 		Tags:                published.Tags,
 		Originals:           make([]PublishedOriginalDTO, 0),
 		Previews:            make([]PublishedPreviewDTO, 0),
+		RatingAverage:       published.RatingAverage,
+		RatingCount:         published.RatingCount,
 	}
 
 	// Из одного списка файлов собираем два массива для клиента.

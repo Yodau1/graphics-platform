@@ -1,0 +1,1 @@
+DROP TABLE graphics.resource_ratings;

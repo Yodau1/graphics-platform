@@ -30,7 +30,7 @@ env-port-close:
 #--rm сразу удалить контейнер migrate
 #"$(seq)" - динамическая передача переменной
 #echo со статус-кодом 1 - есть ошибка; 0 - ошибок нет
-migrate-create:
+migrate-create: ## создать файл миграции Пример: make migrate-create seq=init
 	@if [ -z "$(seq)" ]; then \
 		echo "Отсутствует параметр seq. Пример: make migrate-create seq=init"; \
 		exit 1; \

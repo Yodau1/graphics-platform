@@ -13,6 +13,7 @@ import (
 func (s *ResourcesService) GetPublishedResource(
 	ctx context.Context,
 	id uuid.UUID,
+	countView bool,
 ) (domain.PublishedResource, error) {
 	published, err := s.resourcesRepository.GetPublishedResource(ctx, id)
 	if err != nil {
@@ -25,5 +26,13 @@ func (s *ResourcesService) GetPublishedResource(
 	}
 
 	published.Files = files
+
+	// Считаем просмотр после успешной загрузки карточки и её файлов
+	if countView {
+		if err := s.resourcesRepository.SaveResourceView(ctx, published.Resource.ID); err != nil {
+			return domain.PublishedResource{}, fmt.Errorf("record resource view: %w", err)
+		}
+	}
+
 	return published, nil
 }

@@ -13,9 +13,10 @@ import (
 )
 
 type CreateResourceRequest struct {
-	CategoryID  uuid.UUID `json:"category_id"`
-	Title       string    `json:"title" validate:"required"`
-	Description string    `json:"description"`
+	CategoryID  uuid.UUID   `json:"category_id"`
+	Title       string      `json:"title" validate:"required"`
+	Description string      `json:"description"`
+	TagIDs      []uuid.UUID `json:"tag_ids"` //Тэги для ресурса
 }
 
 type CreateResourceResponse ResourceDTOResponse
@@ -46,6 +47,7 @@ func (h *ResourcesHTTPHandler) CreateResource(rw http.ResponseWriter, r *http.Re
 		request.CategoryID,
 		request.Title,
 		request.Description,
+		request.TagIDs,
 	)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create resource")

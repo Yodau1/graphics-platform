@@ -17,6 +17,7 @@ func (s *ResourcesService) CreateResource(
 	categoryID uuid.UUID,
 	title string,
 	description string,
+	tagIDs []uuid.UUID,
 ) (domain.Resource, error) {
 	if user.Role != domain.UserRoleAuthor {
 		return domain.Resource{}, fmt.Errorf("author role required: %w", core_errors.ErrForbidden)
@@ -27,7 +28,7 @@ func (s *ResourcesService) CreateResource(
 		return domain.Resource{}, fmt.Errorf("validate resource domain: %w", err)
 	}
 
-	savedResource, err := s.resourcesRepository.SaveResource(ctx, resource)
+	savedResource, err := s.resourcesRepository.SaveResource(ctx, resource, tagIDs)
 	if err != nil {
 		return domain.Resource{}, fmt.Errorf("save resource in repository: %w", err)
 	}

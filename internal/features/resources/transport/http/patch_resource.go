@@ -15,9 +15,10 @@ import (
 )
 
 type PatchResourceRequest struct {
-	CategoryID  core_http_types.Nullable[uuid.UUID] `json:"category_id" swaggertype:"string"`
-	Title       core_http_types.Nullable[string]    `json:"title" swaggertype:"string"`
-	Description core_http_types.Nullable[string]    `json:"description" swaggertype:"string"`
+	CategoryID  core_http_types.Nullable[uuid.UUID]   `json:"category_id" swaggertype:"string"`
+	Title       core_http_types.Nullable[string]      `json:"title" swaggertype:"string"`
+	Description core_http_types.Nullable[string]      `json:"description" swaggertype:"string"`
+	TagIDs      core_http_types.Nullable[[]uuid.UUID] `json:"tag_ids"`
 }
 
 // Validate проверяет, что патч содержит допустимый набор полей.
@@ -27,7 +28,7 @@ func (r *PatchResourceRequest) Validate() error {
 	return patch.Validate()
 }
 
-type PatchResourceResponse ResourceDTOResponse
+type PatchResourceResponse GetResourceResponse
 
 func (h *ResourcesHTTPHandler) PatchResource(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -62,7 +63,10 @@ func (h *ResourcesHTTPHandler) PatchResource(rw http.ResponseWriter, r *http.Req
 		return
 	}
 
-	response := PatchResourceResponse(resourceDTOFromDomain(resource))
+	response := PatchResourceResponse{
+		ResourceDTOResponse: resourceDTOFromDomain(resource),
+		TagIDs:              resource.TagIDs,
+	}
 	responseHandler.JSONResponse(response, http.StatusOK)
 }
 
@@ -71,5 +75,6 @@ func resourcePatchFromRequest(request PatchResourceRequest) domain.ResourcePatch
 		request.CategoryID.ToDomain(),
 		request.Title.ToDomain(),
 		request.Description.ToDomain(),
+		request.TagIDs.ToDomain(),
 	)
 }
