@@ -20,6 +20,9 @@ import (
 	resources_postgres_repository "github.com/Yodau1/graphics-platform/internal/features/resources/repository/postgres"
 	resources_service "github.com/Yodau1/graphics-platform/internal/features/resources/service"
 	resources_transport_http "github.com/Yodau1/graphics-platform/internal/features/resources/transport/http"
+	tags_postgres_repository "github.com/Yodau1/graphics-platform/internal/features/tags/repository/postgres"
+	tags_service "github.com/Yodau1/graphics-platform/internal/features/tags/service"
+	tags_transport_http "github.com/Yodau1/graphics-platform/internal/features/tags/transport/http"
 	users_postgres_repository "github.com/Yodau1/graphics-platform/internal/features/users/repository/postgres"
 	users_service "github.com/Yodau1/graphics-platform/internal/features/users/service"
 	users_transport_http "github.com/Yodau1/graphics-platform/internal/features/users/transport/http"
@@ -73,6 +76,10 @@ func main() {
 	categoriesService := categories_service.NewCategoriesService(categoriesRepository)
 	categoriesHTTPHandler := categories_transport_http.NewCategoriesHTTPHandler(categoriesService, requireAuthenticated)
 
+	tagsRepository := tags_postgres_repository.NewTagsRepository(postgresPool)
+	tagsService := tags_service.NewTagsService(tagsRepository)
+	tagsHTTPHandler := tags_transport_http.NewTagsHTTPHandler(tagsService, requireAuthenticated)
+
 	httpServer := core_http_server.NewHTTPServer(
 		httpConfig,
 		logger,
@@ -87,6 +94,7 @@ func main() {
 	apiV1.AddRoutes(usersHTTPHandler.Routes()...)
 	apiV1.AddRoutes(categoriesHTTPHandler.Routes()...)
 	apiV1.AddRoutes(resourcesHTTPHandler.Routes()...)
+	apiV1.AddRoutes(tagsHTTPHandler.Routes()...)
 	httpServer.RegisterAPIRouters(apiV1)
 
 	if err := httpServer.Run(ctx); err != nil {
