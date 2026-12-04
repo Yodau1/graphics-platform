@@ -96,6 +96,7 @@ type ResourcesService interface {
 	GetPublishedResource(
 		ctx context.Context,
 		id uuid.UUID,
+		countView bool,
 	) (domain.PublishedResource, error)
 	GetPublishedPreview(
 		ctx context.Context,
@@ -149,6 +150,17 @@ type ResourcesService interface {
 		user domain.User,
 		resourceID uuid.UUID,
 	) error
+	RateResource(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+		score int16,
+	) error
+	GetResourceStatistics(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+	) (domain.ResourceStatistics, error)
 }
 
 type SessionAuthenticator interface {
@@ -321,6 +333,18 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodDelete,
 			Path:       "/users/me/favorites/{id}",
 			Handler:    h.DeleteFavoriteResource,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodPost,
+			Path:       "/catalog/resources/{id}/rating",
+			Handler:    h.RateResource,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/resources/{id}/statistics",
+			Handler:    h.GetResourceStatistics,
 			Middleware: auth,
 		},
 	}

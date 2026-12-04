@@ -31,10 +31,18 @@ func (r *ResourcesRepository) GetPublishedResource(
 		           JOIN graphics.tags AS t ON t.id = rt.tag_id
 		           WHERE rt.resource_id = r.id
 		           ORDER BY t.name
-		       )
+		       ),
+				rating.average_score,
+				rating.rating_count
 		FROM graphics.resources AS r
 		JOIN graphics.users AS u ON u.id = r.author_id
 		JOIN graphics.categories AS c ON c.id = r.category_id
+		CROSS JOIN LATERAL (
+		    SELECT AVG(rr.score)::double precision AS average_score,
+		           COUNT(*) AS rating_count
+		    FROM graphics.resource_ratings AS rr
+		    WHERE rr.resource_id = r.id
+		) AS rating
 		WHERE r.id = $1 AND r.status = 'published';
 	`
 
@@ -55,6 +63,8 @@ func (r *ResourcesRepository) GetPublishedResource(
 		&published.AuthorName,
 		&published.CategoryName,
 		&published.Tags,
+		&published.RatingAverage,
+		&published.RatingCount,
 	)
 	if errors.Is(err, core_postgres_pool.ErrNoRows) {
 		return domain.PublishedResource{}, fmt.Errorf("published resource not found: %w", core_errors.ErrNotFound)

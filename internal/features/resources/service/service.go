@@ -137,6 +137,21 @@ type ResourcesRepository interface {
 		userID uuid.UUID,
 		resourceID uuid.UUID,
 	) error
+	SaveResourceView(
+		ctx context.Context,
+		resourceID uuid.UUID,
+	) error
+	SaveResourceRating(
+		ctx context.Context,
+		userID uuid.UUID,
+		resourceID uuid.UUID,
+		score int16,
+	) error
+	GetResourceStatistics(
+		ctx context.Context,
+		resourceID uuid.UUID,
+		authorID uuid.UUID,
+	) (domain.ResourceStatistics, error)
 }
 
 type ResourceFileStorage interface {
