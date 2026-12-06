@@ -1,19 +1,22 @@
 import { useState, type SubmitEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { json, message, request } from './api'
 import { useLoad } from './useLoad'
 import { useSession } from './session'
 import { roleLabels, type Resource, type User } from './resourceTypes'
+import { Downloads, Favorites } from './ProfileActivity'
 import { resourceStatusLabel } from './resourceStatus'
 import styles from './AccountPages.module.css'
 
-export default function MyResourcesPage() {
+type Section = 'profile' | 'favorites' | 'downloads' | 'resources' | 'moderation'
+
+export default function MyResourcesPage({ section = 'profile' }: { section?: Section }) {
   const { session } = useSession()
   if (session.state !== 'ready' || !session.user) return null
-  return <Profile key={session.user.id} user={session.user} />
+  return <Profile key={session.user.id} user={session.user} section={section} />
 }
 
-function Profile({ user }: { user: User }) {
+function Profile({ user, section }: { user: User; section: Section }) {
   const navigate = useNavigate()
   const { setUser } = useSession()
   const [editing, setEditing] = useState(false)
@@ -77,10 +80,23 @@ function Profile({ user }: { user: User }) {
   return (
     <main className={styles.page}>
       <div className={styles.profileHeader}>
-        <h1>Профиль</h1>
+        <h1>Личный кабинет</h1>
         <button className={styles.secondary} type="button" disabled={pending} onClick={() => void logout()}>Выйти</button>
       </div>
-      <div className="profile-grid">
+      <nav className="section-tabs account-tabs" aria-label="Разделы личного кабинета">
+        <NavLink to="/my-resources" end>Профиль</NavLink>
+        {user.role === 'author' && <>
+          <NavLink to="/my-resources/list">Мои карточки</NavLink>
+          <NavLink to="/my-resources/moderation">Модерация</NavLink>
+        </>}
+        <NavLink to="/my-resources/favorites">Избранное</NavLink>
+        <NavLink to="/my-resources/downloads">История скачиваний</NavLink>
+      </nav>
+      {section === 'resources' && <AuthorResources moderation={false} />}
+      {section === 'moderation' && <AuthorResources moderation />}
+      {section === 'favorites' && <Favorites />}
+      {section === 'downloads' && <Downloads />}
+      {section === 'profile' && <div className="profile-grid">
         <section className={styles.panel}>
           <h2>Учётная запись</h2>
           <dl className="profile-fields">
@@ -106,7 +122,13 @@ function Profile({ user }: { user: User }) {
           <p>Авторы создают карточки, загружают файлы и отправляют работы на модерацию.</p>
           <button className={styles.primary} type="button" disabled={pending} onClick={() => void becomeAuthor()}>Стать автором</button>
         </section>}
-        {user.role === 'author' && <AuthorResources />}
+        {user.role === 'author' && <section className={styles.panel}>
+          <h2>Кабинет автора</h2>
+          <div className={styles.accountActions}>
+            <Link className={styles.primary} to="/my-resources/new">Создать карточку</Link>
+            <Link className={styles.secondary} to="/my-resources/list">Мои карточки</Link>
+          </div>
+        </section>}
         {user.role === 'admin' && <section className={styles.panel}>
           <h2>Управление платформой</h2>
           <nav className="stack" aria-label="Операции администратора">
@@ -114,33 +136,65 @@ function Profile({ user }: { user: User }) {
             <Link to="/my-resources/archive">Архив карточек</Link>
             <Link to="/admin/categories">Категории</Link>
             <Link to="/admin/users">Пользователи</Link>
+            <Link to="/admin/tags">Теги</Link>
+            <Link to="/admin/statistics">Статистика</Link>
           </nav>
         </section>}
-      </div>
+      </div>}
+      {section !== 'profile' && error && <p role="alert">{error}</p>}
     </main>
   )
 }
 
-function AuthorResources() {
+function AuthorResources({ moderation }: { moderation: boolean }) {
   const result = useLoad<Resource[]>('/resources')
   return (
-    <section className={styles.panel}>
-      <h2>Мои ресурсы</h2>
-      <div className={styles.accountActions}>
-        <Link className={styles.primary} to="/my-resources/new">Новая карточка</Link>
-        <Link className={styles.secondary} to="/my-resources/archive">Архив</Link>
+    <section className="stack">
+      <div className={styles.toolbar}>
+        <h2>{moderation ? 'Модерация моих карточек' : 'Мои карточки'}</h2>
+        {!moderation && <div className={styles.resourceMeta}>
+          <Link className={styles.secondary} to="/my-resources/archive">Архив</Link>
+          <Link className={styles.primary} to="/my-resources/new">Создать карточку</Link>
+        </div>}
       </div>
       {result.state === 'loading' && <p role="status">Загружаем карточки…</p>}
       {result.state === 'error' && <p role="alert">{message(result.error, 'Не удалось загрузить карточки')}</p>}
-      {result.state === 'ready' && (result.data.length === 0
-        ? <p>Карточек пока нет.</p>
-        : <ul className={`${styles.list} profile-list`}>
-            {result.data.map((resource) => <li key={resource.id}>
-              <Link to={`/my-resources/${resource.id}`}>{resource.title}</Link>
-              <span className={styles.status}>{resourceStatusLabel(resource.status)}</span>
-            </li>)}
-          </ul>
-      )}
+      {result.state === 'ready' && (moderation ? (
+        <div className="moderation-grid">
+          <section className={styles.panel}>
+            <h3>На модерации</h3>
+            <ResourceList resources={result.data.filter((resource) => resource.status === 'pending')}
+              empty="Карточек на проверке нет." review />
+          </section>
+          <section className={styles.panel}>
+            <h3>Отклонённые</h3>
+            <ResourceList resources={result.data.filter((resource) => resource.status === 'rejected')}
+              empty="Отклонённых карточек нет." review />
+          </section>
+        </div>
+      ) : <ResourceList resources={result.data} empty="Карточек пока нет." />)}
     </section>
+  )
+}
+
+function ResourceList({ resources, empty, review = false }: {
+  resources: Resource[]
+  empty: string
+  review?: boolean
+}) {
+  if (!resources.length) return <p className={styles.message}>{empty}</p>
+  return (
+    <ul className={styles.list}>
+      {resources.map((resource) => {
+        const path = `/my-resources/${resource.id}`
+        return <li key={resource.id}>
+          <div className="resource-list-title">
+            <Link to={review ? `${path}/review` : path}>{resource.title}</Link>
+            {review && resource.status === 'rejected' && <Link to={`${path}/edit`}>Исправить</Link>}
+          </div>
+          <span className={styles.status}>{resourceStatusLabel(resource.status)}</span>
+        </li>
+      })}
+    </ul>
   )
 }

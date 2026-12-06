@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, useParams } from 'react-router'
+import { Link, NavLink, useNavigate, useParams } from 'react-router'
 import { ApiError, message, request } from './api'
 import { useLoad } from './useLoad'
 import { useSession } from './session'
@@ -9,6 +9,7 @@ import ResourceReviewForm from './ResourceReviewForm'
 import ResourceReviewResult from './ResourceReviewResult'
 import ResourceAuthorActions from './ResourceAuthorActions'
 import HideResourceForm from './HideResourceForm'
+import { AuthorStatistics } from './Statistics'
 import type { Resource, ResourceFile } from './resourceTypes'
 import styles from './AccountPages.module.css'
 
@@ -19,6 +20,7 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
   moderation?: boolean
 }) {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const { session } = useSession()
   const [revision, setRevision] = useState(0)
   const apiPath = `/resources/${encodeURIComponent(id)}`
@@ -37,8 +39,12 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
 
   return (
     <main className={styles.page}>
-      <Link to={moderation ? '/moderation' : '/my-resources'}>
-        {moderation ? '← Очередь модерации' : '← Профиль'}
+      <Link to={moderation
+        ? '/moderation'
+        : section === 'review' && isAuthor
+          ? '/my-resources/moderation'
+          : isAuthor && resource?.status !== 'archived' ? '/my-resources/list' : '/my-resources/archive'}>
+        {moderation ? '← Очередь модерации' : section === 'review' && isAuthor ? '← Модерация моих карточек' : '← Список карточек'}
       </Link>
       <h1>{resource?.title ?? 'Карточка ресурса'}</h1>
 
@@ -61,15 +67,18 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
           <NavLink to={`${base}/files`}>Файлы и превью</NavLink>
           {canManage && <NavLink to={`${base}/edit`}>Управление</NavLink>}
           {(!moderation || resource.status === 'pending') &&
-            <NavLink to={`${base}/review`}>{moderation ? 'Принять решение' : 'Модерация'}</NavLink>}
+            <NavLink to={`${base}/review`}>{moderation ? 'Принять решение' : 'Решение модерации'}</NavLink>}
+          {user?.role === 'admin' && <Link to={`/admin/resources/${resource.id}/history`}>История модерации</Link>}
           {moderation && resource.status === 'published' &&
             <NavLink to={`${base}/hide`}>Снять с публикации</NavLink>}
         </nav>
 
-        {section === 'overview' && <section className={styles.panel}>
+        {section === 'overview' && <div className="stack"><section className={styles.panel}>
           <h2>Описание</h2>
           <p className={styles.resourceDescription}>{resource.description || 'Описание не добавлено.'}</p>
-        </section>}
+        </section>
+          {isAuthor && <AuthorStatistics apiPath={apiPath} />}
+        </div>}
 
         {section === 'files' && (
           <ResourceFilesSection key={resource.id} resource={resource} canEdit={canEdit} onChanged={reload} />
@@ -77,7 +86,10 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
 
         {section === 'edit' && (readOnly
           ? <p className={styles.panel}>Карточка доступна для просмотра.</p>
-          : <ResourceAuthorActions key={resource.id} resource={resource} onUpdated={reload} />)}
+          : <ResourceAuthorActions key={resource.id} resource={resource} onUpdated={reload}>
+              {resource.status === 'draft' && <SubmitResource resourcePath={apiPath} base={base}
+                onSubmitted={() => navigate('/my-resources/moderation', { replace: true })} />}
+            </ResourceAuthorActions>)}
 
         {section === 'review' && (moderation
           ? resource.status === 'pending'
@@ -85,8 +97,6 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
             : <p className={styles.panel}>Карточка сейчас вне очереди модерации.</p>
           : <div className="stack">
               <ResourceReviewResult key={resource.id} resourceId={resource.id} />
-              {isAuthor && resource.status === 'draft' &&
-                <SubmitResource resourcePath={apiPath} base={base} onSubmitted={reload} />}
               {isAuthor && resource.status === 'rejected' && (
                 <p className={styles.panel}>Чтобы отправить новую редакцию, <Link to={`${base}/edit`}>сохрани правки</Link> или <Link to={`${base}/files`}>обнови файлы</Link>.</p>
               )}
@@ -127,12 +137,13 @@ function SubmitResource({ resourcePath, base, onSubmitted }: {
   return (
     <section className={styles.panel}>
       <h2>Отправка на проверку</h2>
+      {hasOriginal && <p>Сохраните изменения перед отправкой карточки.</p>}
       {files.state === 'loading' && <p role="status">Проверяем наличие оригинала…</p>}
       {files.state === 'error' && <p role="alert">{message(files.error, 'Не удалось проверить наличие оригинала')}</p>}
       {files.state === 'ready' && !hasOriginal && <p><Link to={`${base}/files`}>Загрузите оригинал</Link>, чтобы отправить карточку.</p>}
       {error && <p role="alert">{error}</p>}
       <button className={styles.primary} disabled={!hasOriginal || sending} onClick={() => void submit()}>
-        {sending ? 'Отправляем…' : 'Отправить на проверку'}
+        {sending ? 'Отправляем…' : 'Отправить на модерацию'}
       </button>
     </section>
   )

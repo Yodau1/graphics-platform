@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import TagPicker from './TagPicker'
 import type { Resource } from './resourceTypes'
 import styles from './CreateResourcePage.module.css'
 
@@ -34,7 +35,13 @@ export default function CreateResourcePage() {
     event.preventDefault() // Форма отправляется через fetch без перезагрузки страницы.
 
     // FormData читает поля по атрибутам name. Получаем title, category_id и description.
-    const fields = Object.fromEntries(new FormData(event.currentTarget))
+    const data = new FormData(event.currentTarget)
+    const fields = {
+      title: String(data.get('title') ?? ''),
+      category_id: String(data.get('category_id') ?? ''),
+      description: String(data.get('description') ?? ''),
+      tag_ids: data.getAll('tag_ids').map(String),
+    }
     setError('')
     setPending(true)
 
@@ -57,13 +64,13 @@ export default function CreateResourcePage() {
       }
 
       if (!response.ok) {
-        setError(`Не удалось создать карточку (HTTP ${response.status}).`)
+        setError('Не удалось создать карточку.')
         return
       }
 
       // Сервер возвращает ID созданного черновика. Открываем его карточку.
       const resource: Resource = await response.json()
-      navigate(`/my-resources/${resource.id}`, { replace: true })
+      navigate(`/my-resources/${resource.id}/edit`, { replace: true })
     } catch {
       setError('Не удалось связаться с сервером.')
     } finally {
@@ -102,6 +109,8 @@ export default function CreateResourcePage() {
           Описание
           <textarea name="description" rows={4} />
         </label>
+
+        <TagPicker />
 
         {error && <p className={styles.error} role="alert">{error}</p>}
 

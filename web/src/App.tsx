@@ -13,6 +13,9 @@ import AdminCategoriesPage from './AdminCategoriesPage'
 import AdminUsersPage from './AdminUsersPage'
 import AdminUserPage from './AdminUserPage'
 import AdminCategoryEditPage from './AdminCategoryEditPage'
+import AdminTagsPage from './AdminTagsPage'
+import AdminStatisticsPage from './AdminStatisticsPage'
+import AdminResourceHistoryPage from './AdminResourceHistoryPage'
 import styles from './AccountPages.module.css'
 
 export default function App() {
@@ -27,7 +30,11 @@ export default function App() {
 
           <Route element={<RequireSession />}>
             <Route path="my-resources" element={<MyResourcesPage />} />
+            <Route path="my-resources/favorites" element={<MyResourcesPage section="favorites" />} />
+            <Route path="my-resources/downloads" element={<MyResourcesPage section="downloads" />} />
             <Route element={<RequireSession role="author" />}>
+              <Route path="my-resources/list" element={<MyResourcesPage section="resources" />} />
+              <Route path="my-resources/moderation" element={<MyResourcesPage section="moderation" />} />
               <Route path="my-resources/new" element={<CreateResourcePage />} />
             </Route>
             <Route path="my-resources/archive" element={<ResourceArchivePage />} />
@@ -43,6 +50,9 @@ export default function App() {
             <Route path="moderation/:id/files" element={<ResourceDetailsPage moderation section="files" />} />
             <Route path="moderation/:id/review" element={<ResourceDetailsPage moderation section="review" />} />
             <Route path="moderation/:id/hide" element={<ResourceDetailsPage moderation section="hide" />} />
+            <Route path="admin/tags" element={<AdminTagsPage />} />
+            <Route path="admin/statistics" element={<AdminStatisticsPage />} />
+            <Route path="admin/resources/:id/history" element={<AdminResourceHistoryPage />} />
             <Route path="admin/categories" element={<AdminCategoriesPage />} />
             <Route path="admin/users" element={<AdminUsersPage />} />
             <Route path="admin/users/:id" element={<AdminUserPage />} />

@@ -10,6 +10,8 @@ export function AdminNavigation() {
     <nav className="section-tabs" aria-label="Управление платформой">
       <NavLink to="/admin/categories">Категории</NavLink>
       <NavLink to="/admin/users">Пользователи</NavLink>
+      <NavLink to="/admin/tags">Теги</NavLink>
+      <NavLink to="/admin/statistics">Статистика</NavLink>
     </nav>
   )
 }

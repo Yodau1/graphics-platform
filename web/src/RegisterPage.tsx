@@ -21,7 +21,7 @@ export default function RegisterPage() {
       })
 
       if (!response.ok) {
-        setMessage(`Регистрация не удалась (HTTP ${response.status}).`)
+        setMessage(`Регистрация не удалась.`)
         return
       }
 
