@@ -3,6 +3,7 @@ package resources_transport_http
 //задаём JSON карточки и переносим значения из доменной модели
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -91,6 +92,35 @@ func resourceHistoryDTOsFromDomains(
 			Comment:         entry.Comment,
 			CreatedAt:       entry.CreatedAt,
 		}
+	}
+
+	return result
+}
+
+type CatalogResourceDTOResponse struct {
+	ResourceDTOResponse
+	CoverURL *string `json:"cover_url"`
+}
+
+func catalogResourceDTOsFromDomains(resources []domain.CatalogResource) []CatalogResourceDTOResponse {
+	result := make([]CatalogResourceDTOResponse, len(resources))
+
+	for i, resource := range resources {
+		item := CatalogResourceDTOResponse{
+			ResourceDTOResponse: resourceDTOFromDomain(resource.Resource),
+		}
+
+		if resource.CoverFileID != nil {
+			// Используем тот же маршрут, по которому публичная карточка открывает превью.
+			url := fmt.Sprintf(
+				"/api/v1/catalog/resources/%s/previews/%s",
+				resource.Resource.ID,
+				*resource.CoverFileID,
+			)
+			item.CoverURL = &url
+		}
+
+		result[i] = item
 	}
 
 	return result

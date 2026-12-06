@@ -76,7 +76,7 @@ type ResourcesRepository interface {
 		format string,
 		limit int,
 		offset int,
-	) ([]domain.Resource, error)
+	) ([]domain.CatalogResource, error)
 	GetPublishedResource(
 		ctx context.Context,
 		id uuid.UUID,

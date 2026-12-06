@@ -21,8 +21,8 @@ type ResourceModel struct {
 	UpdatedAt   *time.Time
 }
 
-func (m *ResourceModel) Scan(row core_postgres_pool.Row) error {
-	return row.Scan(
+func (m *ResourceModel) Scan(row core_postgres_pool.Row, dest ...any) error {
+	destinations := []any{
 		&m.ID,
 		&m.Version,
 		&m.AuthorID,
@@ -32,7 +32,9 @@ func (m *ResourceModel) Scan(row core_postgres_pool.Row) error {
 		&m.Status,
 		&m.CreatedAt,
 		&m.UpdatedAt,
-	)
+	}
+
+	return row.Scan(append(destinations, dest...)...)
 }
 
 func modelToDomain(model ResourceModel) domain.Resource {
@@ -81,4 +83,17 @@ func resourceHistoryModelToDomain(model resourceHistoryModel) domain.ResourceHis
 		model.Comment,
 		model.CreatedAt,
 	)
+}
+
+type catalogResourceModel struct {
+	ResourceModel
+	CoverFileID *uuid.UUID
+}
+
+func (m *catalogResourceModel) Scan(row core_postgres_pool.Row) error {
+	return m.ResourceModel.Scan(row, &m.CoverFileID)
+}
+
+func catalogResourceModelToDomain(model catalogResourceModel) domain.CatalogResource {
+	return domain.NewCatalogResource(modelToDomain(model.ResourceModel), model.CoverFileID)
 }

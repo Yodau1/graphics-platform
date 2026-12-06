@@ -12,7 +12,7 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
-type GetPublishedResourcesResponse []ResourceDTOResponse
+type GetPublishedResourcesResponse []CatalogResourceDTOResponse
 
 // Возвращает посетителю страницу каталога.
 func (h *ResourcesHTTPHandler) GetPublishedResources(rw http.ResponseWriter, r *http.Request) {
@@ -75,6 +75,6 @@ func (h *ResourcesHTTPHandler) GetPublishedResources(rw http.ResponseWriter, r *
 		return
 	}
 
-	response := GetPublishedResourcesResponse(resourceDTOsFromDomains(resources))
+	response := GetPublishedResourcesResponse(catalogResourceDTOsFromDomains(resources))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }
