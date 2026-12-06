@@ -65,3 +65,33 @@ func platformStatisticsDTOFromDomain(
 		Favorites:          statistics.Favorites,
 	}
 }
+
+type ResourceHistoryDTOResponse struct {
+	ID              uuid.UUID `json:"id"`
+	Action          string    `json:"action"`
+	ActorID         uuid.UUID `json:"actor_id"`
+	ActorName       string    `json:"actor_name"`
+	ReviewedVersion *int64    `json:"reviewed_version"`
+	Comment         string    `json:"comment"`
+	CreatedAt       time.Time `json:"created_at"`
+}
+
+func resourceHistoryDTOsFromDomains(
+	history []domain.ResourceHistory,
+) []ResourceHistoryDTOResponse {
+	result := make([]ResourceHistoryDTOResponse, len(history))
+
+	for i, entry := range history {
+		result[i] = ResourceHistoryDTOResponse{
+			ID:              entry.ID,
+			Action:          entry.Action,
+			ActorID:         entry.ActorID,
+			ActorName:       entry.ActorName,
+			ReviewedVersion: entry.ReviewedVersion,
+			Comment:         entry.Comment,
+			CreatedAt:       entry.CreatedAt,
+		}
+	}
+
+	return result
+}

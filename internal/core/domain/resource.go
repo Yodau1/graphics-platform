@@ -199,7 +199,7 @@ func (r *Resource) ApplyPatch(patch ResourcePatch) (bool, error) {
 		return false, nil
 	}
 
-	tmp.Status = ResourceStatusDraft // Изменённая редакция должна пройти повторную проверку
+	tmp.Status = ResourceStatusDraft
 	updatedAt := time.Now().UTC()
 	tmp.UpdatedAt = &updatedAt
 	*r = tmp

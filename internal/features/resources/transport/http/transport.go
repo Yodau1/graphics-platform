@@ -164,6 +164,10 @@ type ResourcesService interface {
 	GetPlatformStatistics(
 		ctx context.Context,
 	) (domain.PlatformStatistics, error)
+	GetResourceHistory(
+		ctx context.Context,
+		resourceID uuid.UUID,
+	) ([]domain.ResourceHistory, error)
 }
 
 type SessionAuthenticator interface {
@@ -354,6 +358,12 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodGet,
 			Path:       "/admin/statistics",
 			Handler:    h.GetPlatformStatistics,
+			Middleware: adminMiddleware,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/admin/resources/{id}/history",
+			Handler:    h.GetResourceHistory,
 			Middleware: adminMiddleware,
 		},
 	}

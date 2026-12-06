@@ -48,3 +48,37 @@ func modelToDomain(model ResourceModel) domain.Resource {
 		model.UpdatedAt,
 	)
 }
+
+type resourceHistoryModel struct {
+	ID              uuid.UUID
+	Action          string
+	ActorID         uuid.UUID
+	ActorName       string
+	ReviewedVersion *int64
+	Comment         string
+	CreatedAt       time.Time
+}
+
+func (m *resourceHistoryModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(
+		&m.ID,
+		&m.Action,
+		&m.ActorID,
+		&m.ActorName,
+		&m.ReviewedVersion,
+		&m.Comment,
+		&m.CreatedAt,
+	)
+}
+
+func resourceHistoryModelToDomain(model resourceHistoryModel) domain.ResourceHistory {
+	return domain.NewResourceHistory(
+		model.ID,
+		model.Action,
+		model.ActorID,
+		model.ActorName,
+		model.ReviewedVersion,
+		model.Comment,
+		model.CreatedAt,
+	)
+}

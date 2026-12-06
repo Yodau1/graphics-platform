@@ -155,6 +155,10 @@ type ResourcesRepository interface {
 	GetPlatformStatistics(
 		ctx context.Context,
 	) (domain.PlatformStatistics, error)
+	GetResourceHistory(
+		ctx context.Context,
+		resource domain.Resource,
+	) ([]domain.ResourceHistory, error)
 }
 
 type ResourceFileStorage interface {
