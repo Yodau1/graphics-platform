@@ -152,6 +152,9 @@ type ResourcesRepository interface {
 		resourceID uuid.UUID,
 		authorID uuid.UUID,
 	) (domain.ResourceStatistics, error)
+	GetPlatformStatistics(
+		ctx context.Context,
+	) (domain.PlatformStatistics, error)
 }
 
 type ResourceFileStorage interface {
