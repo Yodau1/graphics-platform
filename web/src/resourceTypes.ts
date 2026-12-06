@@ -9,11 +9,14 @@ export type User = {
 
 export type Category = { id: string; name: string; version: number }
 
+export type Tag = { id: string; name: string; version: number }
+
 export type Resource = {
   id: string
   author_id: string
   title: string
   description: string
+  tag_ids?: string[]
   category_id: string
   status: 'draft' | 'pending' | 'published' | 'rejected' | 'hidden' | 'archived'
   version: number

@@ -55,7 +55,7 @@ export default function ResourceReviewForm({ resource }: Props) {
       }
 
       if (!response.ok) {
-        setError(`Не удалось сохранить решение (HTTP ${response.status}).`)
+        setError('Не удалось сохранить решение.')
         return
       }
 

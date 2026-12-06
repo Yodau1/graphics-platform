@@ -2,7 +2,7 @@ import type { SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { message } from './api'
 import { useLoad } from './useLoad'
-import type { Category, Resource } from './resourceTypes'
+import type { Category, Resource, Tag } from './resourceTypes'
 import styles from './AccountPages.module.css'
 
 const PAGE_SIZE = 12
@@ -15,6 +15,8 @@ export default function CatalogPage() {
   const [params, setParams] = useSearchParams()
   const search = params.get('search') ?? ''
   const category = params.get('category_id') ?? ''
+  const tag = params.get('tag_id') ?? ''
+  const format = params.get('format') ?? ''
   const rawPage = Number(params.get('page') ?? 1)
   const page = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 1_000_000 ? rawPage : 1
 
@@ -25,9 +27,13 @@ export default function CatalogPage() {
   })
   if (search) query.set('search', search)
   if (category) query.set('category_id', category)
+  if (tag) query.set('tag_id', tag)
+  if (format) query.set('format', format)
 
   const categories = useLoad<Category[]>('/categories')
   const resources = useLoad<CatalogResource[]>(`/catalog/resources?${query}`)
+  const tags = useLoad<Tag[]>('/tags')
+  const tagList = tags.state === 'ready' ? tags.data : []
   const categoryList = categories.state === 'ready' ? categories.data : []
 
   function applyFilters(event: SubmitEvent<HTMLFormElement>) {
@@ -38,6 +44,10 @@ export default function CatalogPage() {
     const categoryID = String(fields.get('category_id') ?? '')
     if (title) next.set('search', title)
     if (categoryID) next.set('category_id', categoryID)
+    const tagID = String(fields.get('tag_id') ?? '')
+    const fileFormat = String(fields.get('format') ?? '')
+    if (tagID) next.set('tag_id', tagID)
+    if (fileFormat) next.set('format', fileFormat)
     // При новых фильтрах начинаем с первой страницы.
     setParams(next)
   }
@@ -52,7 +62,7 @@ export default function CatalogPage() {
   return (
     <main className={styles.page}>
       <h1>Каталог ресурсов</h1>
-      <form key={JSON.stringify([search, category])} className={`${styles.form} catalog-filters`} onSubmit={applyFilters}>
+      <form key={JSON.stringify([search, category, tag, format])} className={`${styles.form} catalog-filters`} onSubmit={applyFilters}>
         <label>Название<input name="search" defaultValue={search} placeholder="Поиск по названию" /></label>
         <label>Категория
           <select name="category_id" defaultValue={category}>
@@ -62,17 +72,33 @@ export default function CatalogPage() {
             {categoryList.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
+        <label>Тег
+          <select name="tag_id" defaultValue={tag}>
+            <option value="">Все теги</option>
+            {tag && !tagList.some((item) => item.id === tag) && <option value={tag}>Выбранный тег</option>}
+            {tagList.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <label>Формат
+          <select name="format" defaultValue={format}>
+            <option value="">Все форматы</option>
+            <option value="png">PNG</option>
+            <option value="jpeg">JPEG</option>
+            <option value="glb">GLB</option>
+          </select>
+        </label>
         <div className="filter-actions">
           <button className={styles.primary} type="submit">Найти</button>
-          {(search || category) && <Link to="/">Сбросить</Link>}
+          {(search || category || tag || format) && <Link to="/">Сбросить</Link>}
         </div>
       </form>
+      {tags.state === 'error' && <p role="alert">Не удалось загрузить список тегов.</p>}
       {categories.state === 'error' && <p role="alert">Не удалось загрузить категории для фильтра.</p>}
       {resources.state === 'loading' && <p role="status">Загружаем каталог…</p>}
       {resources.state === 'error' && <p role="alert">{message(resources.error, 'Не удалось загрузить каталог')}</p>}
       {resources.state === 'ready' && <>
         {resources.data.length === 0 &&
-          <p className={styles.panel}>{search || category || page > 1 ? 'На этой странице ничего не найдено.' : 'Опубликованных карточек пока нет.'}</p>}
+          <p className={styles.panel}>{search || category || tag || format || page > 1 ? 'На этой странице ничего не найдено.' : 'Опубликованных карточек пока нет.'}</p>}
         <ul className="catalog-grid">
           {resources.data.slice(0, PAGE_SIZE).map((resource) => {
             const categoryName = categoryList.find((item) => item.id === resource.category_id)?.name
