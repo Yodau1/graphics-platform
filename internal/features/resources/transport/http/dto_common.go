@@ -45,3 +45,23 @@ func resourceDTOsFromDomains(resources []domain.Resource) []ResourceDTOResponse 
 
 	return result
 }
+
+type PlatformStatisticsDTOResponse struct {
+	ResourcesTotal     int64 `json:"resources_total"`
+	ResourcesPublished int64 `json:"resources_published"`
+	Views              int64 `json:"views"`
+	Downloads          int64 `json:"downloads"`
+	Favorites          int64 `json:"favorites"`
+}
+
+func platformStatisticsDTOFromDomain(
+	statistics domain.PlatformStatistics,
+) PlatformStatisticsDTOResponse {
+	return PlatformStatisticsDTOResponse{
+		ResourcesTotal:     statistics.ResourcesTotal,
+		ResourcesPublished: statistics.ResourcesPublished,
+		Views:              statistics.Views,
+		Downloads:          statistics.Downloads,
+		Favorites:          statistics.Favorites,
+	}
+}
