@@ -7,6 +7,10 @@ import styles from './AccountPages.module.css'
 
 const PAGE_SIZE = 12
 
+type CatalogResource = Resource & {
+  cover_url: string | null
+}
+
 export default function CatalogPage() {
   const [params, setParams] = useSearchParams()
   const search = params.get('search') ?? ''
@@ -23,7 +27,7 @@ export default function CatalogPage() {
   if (category) query.set('category_id', category)
 
   const categories = useLoad<Category[]>('/categories')
-  const resources = useLoad<Resource[]>(`/catalog/resources?${query}`)
+  const resources = useLoad<CatalogResource[]>(`/catalog/resources?${query}`)
   const categoryList = categories.state === 'ready' ? categories.data : []
 
   function applyFilters(event: SubmitEvent<HTMLFormElement>) {
@@ -73,6 +77,11 @@ export default function CatalogPage() {
           {resources.data.slice(0, PAGE_SIZE).map((resource) => {
             const categoryName = categoryList.find((item) => item.id === resource.category_id)?.name
             return <li className={styles.panel} key={resource.id}>
+            <div className="catalog-card-cover">
+                {resource.cover_url && (
+                  <img src={resource.cover_url} alt="" loading="lazy" />
+                )}
+            </div>
               {categoryName && <span className={styles.status}>{categoryName}</span>}
               <h2><Link to={`/catalog/${resource.id}`} state={{ catalogQuery: params.toString() }}>{resource.title}</Link></h2>
               {resource.description && <p>{resource.description}</p>}

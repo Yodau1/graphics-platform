@@ -20,7 +20,7 @@ func (s *ResourcesService) GetPublishedResources(
 	format string,
 	limit int,
 	offset int,
-) ([]domain.Resource, error) {
+) ([]domain.CatalogResource, error) {
 	if limit < 1 || limit > 100 {
 		return nil, fmt.Errorf("limit must be between 1 and 100: %w", core_errors.ErrInvalidArgument)
 	}

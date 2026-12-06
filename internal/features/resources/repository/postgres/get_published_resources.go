@@ -17,14 +17,23 @@ func (r *ResourcesRepository) GetPublishedResources(
 	format string,
 	limit int,
 	offset int,
-) ([]domain.Resource, error) {
+) ([]domain.CatalogResource, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
 	query := `
 	SELECT r.id, r.version, r.author_id, r.category_id,
-	       r.title, r.description, r.status, r.created_at, r.updated_at
-	FROM graphics.resources AS r
+       r.title, r.description, r.status, r.created_at, r.updated_at,
+       (
+           SELECT f.id
+           FROM graphics.resource_files AS f
+           WHERE f.resource_id = r.id
+             AND f.kind = 'image'
+             AND f.retired_at IS NULL
+           ORDER BY f.created_at DESC, f.id DESC
+           LIMIT 1
+       )
+FROM graphics.resources AS r
 	WHERE r.status = 'published'
 	  AND ($2::uuid IS NULL OR r.category_id = $2)
 	  AND ($1 = '' OR strpos(lower(r.title), lower($1)) > 0)
@@ -52,16 +61,14 @@ func (r *ResourcesRepository) GetPublishedResources(
 	}
 	defer rows.Close()
 
-	resources := make([]domain.Resource, 0)
-
+	resources := make([]domain.CatalogResource, 0)
 	for rows.Next() {
-		var resource ResourceModel
-
-		if err := resource.Scan(rows); err != nil {
+		var model catalogResourceModel
+		if err := model.Scan(rows); err != nil {
 			return nil, fmt.Errorf("scan published resource: %w", err)
 		}
 
-		resources = append(resources, modelToDomain(resource))
+		resources = append(resources, catalogResourceModelToDomain(model))
 	}
 
 	if err := rows.Err(); err != nil {
