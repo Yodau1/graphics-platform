@@ -112,11 +112,7 @@ func catalogResourceDTOsFromDomains(resources []domain.CatalogResource) []Catalo
 
 		if resource.CoverFileID != nil {
 			// Используем тот же маршрут, по которому публичная карточка открывает превью.
-			url := fmt.Sprintf(
-				"/api/v1/catalog/resources/%s/previews/%s",
-				resource.Resource.ID,
-				*resource.CoverFileID,
-			)
+			url := publishedPreviewURL(resource.Resource.ID, *resource.CoverFileID)
 			item.CoverURL = &url
 		}
 
@@ -124,4 +120,173 @@ func catalogResourceDTOsFromDomains(resources []domain.CatalogResource) []Catalo
 	}
 
 	return result
+}
+
+// ResourceFileDTOResponse описывает метаданные, доступные клиенту.
+type ResourceFileDTOResponse struct {
+	ID           uuid.UUID               `json:"id"`
+	ResourceID   uuid.UUID               `json:"resource_id"`
+	Kind         domain.ResourceFileKind `json:"kind"`
+	OriginalName string                  `json:"original_name"`
+	Format       string                  `json:"format"`
+	SizeBytes    int64                   `json:"size_bytes"`
+	CreatedAt    time.Time               `json:"created_at"`
+}
+
+func resourceFileDTOFromDomain(file domain.ResourceFile) ResourceFileDTOResponse {
+	return ResourceFileDTOResponse{
+		ID:           file.ID,
+		ResourceID:   file.ResourceID,
+		Kind:         file.Kind,
+		OriginalName: file.OriginalName,
+		Format:       file.Format,
+		SizeBytes:    file.SizeBytes,
+		CreatedAt:    file.CreatedAt,
+	}
+}
+
+func resourceFileDTOsFromDomains(files []domain.ResourceFile) []ResourceFileDTOResponse {
+	result := make([]ResourceFileDTOResponse, len(files))
+	for i, file := range files {
+		result[i] = resourceFileDTOFromDomain(file)
+	}
+
+	return result
+}
+
+type ResourceWithTagsDTOResponse struct {
+	ResourceDTOResponse
+	TagIDs []uuid.UUID `json:"tag_ids"`
+}
+
+func resourceWithTagsDTOFromDomain(resource domain.Resource) ResourceWithTagsDTOResponse {
+	return ResourceWithTagsDTOResponse{
+		ResourceDTOResponse: resourceDTOFromDomain(resource),
+		TagIDs:              resource.TagIDs,
+	}
+}
+
+type ResourceReviewDTOResponse struct {
+	ReviewedVersion int64     `json:"reviewed_version"`
+	Decision        string    `json:"decision"`
+	Comment         string    `json:"comment"`
+	CreatedAt       time.Time `json:"created_at"`
+}
+
+func resourceReviewDTOFromDomain(review domain.ResourceReview) ResourceReviewDTOResponse {
+	return ResourceReviewDTOResponse{
+		ReviewedVersion: review.ReviewedVersion,
+		Decision:        review.Decision,
+		Comment:         review.Comment,
+		CreatedAt:       review.CreatedAt,
+	}
+}
+
+type ResourceStatisticsDTOResponse struct {
+	Views         int64    `json:"views"`
+	Downloads     int64    `json:"downloads"`
+	Favorites     int64    `json:"favorites"`
+	RatingAverage *float64 `json:"rating_average"`
+	RatingCount   int64    `json:"rating_count"`
+}
+
+func resourceStatisticsDTOFromDomain(statistics domain.ResourceStatistics) ResourceStatisticsDTOResponse {
+	return ResourceStatisticsDTOResponse{
+		Views:         statistics.Views,
+		Downloads:     statistics.Downloads,
+		Favorites:     statistics.Favorites,
+		RatingAverage: statistics.RatingAverage,
+		RatingCount:   statistics.RatingCount,
+	}
+}
+
+type DownloadHistoryEntryDTO struct {
+	ID            uuid.UUID `json:"id"`
+	ResourceID    uuid.UUID `json:"resource_id"`
+	ResourceTitle string    `json:"resource_title"`
+	OriginalName  string    `json:"original_name"`
+	IssuedAt      time.Time `json:"issued_at"`
+}
+
+func downloadHistoryDTOsFromDomains(history []domain.DownloadHistoryEntry) []DownloadHistoryEntryDTO {
+	result := make([]DownloadHistoryEntryDTO, len(history))
+	for i, entry := range history {
+		result[i] = DownloadHistoryEntryDTO{
+			ID:            entry.ID,
+			ResourceID:    entry.ResourceID,
+			ResourceTitle: entry.ResourceTitle,
+			OriginalName:  entry.OriginalName,
+			IssuedAt:      entry.IssuedAt,
+		}
+	}
+
+	return result
+}
+
+// PublishedPreviewDTO содержит данные, нужные интерфейсу для открытия файла.
+type PublishedPreviewDTO struct {
+	ID     uuid.UUID               `json:"id"`
+	Kind   domain.ResourceFileKind `json:"kind"`
+	Format string                  `json:"format"`
+	URL    string                  `json:"url"`
+}
+
+type PublishedOriginalDTO struct {
+	ID           uuid.UUID `json:"id"`
+	OriginalName string    `json:"original_name"`
+	Format       string    `json:"format"`
+	SizeBytes    int64     `json:"size_bytes"`
+}
+
+type PublishedResourceDTOResponse struct {
+	ResourceDTOResponse
+	AuthorName    string                 `json:"author_name"`
+	CategoryName  string                 `json:"category_name"`
+	Tags          []string               `json:"tags"`
+	Originals     []PublishedOriginalDTO `json:"originals"`
+	Previews      []PublishedPreviewDTO  `json:"previews"`
+	RatingAverage *float64               `json:"rating_average"`
+	RatingCount   int64                  `json:"rating_count"`
+}
+
+func publishedResourceDTOFromDomain(published domain.PublishedResource) PublishedResourceDTOResponse {
+	response := PublishedResourceDTOResponse{
+		ResourceDTOResponse: resourceDTOFromDomain(published.Resource),
+		AuthorName:          published.AuthorName,
+		CategoryName:        published.CategoryName,
+		Tags:                published.Tags,
+		Originals:           make([]PublishedOriginalDTO, 0),
+		Previews:            make([]PublishedPreviewDTO, 0),
+		RatingAverage:       published.RatingAverage,
+		RatingCount:         published.RatingCount,
+	}
+
+	for _, file := range published.Files {
+		switch file.Kind {
+		case domain.ResourceFileKindOriginal:
+			response.Originals = append(response.Originals, PublishedOriginalDTO{
+				ID:           file.ID,
+				OriginalName: file.OriginalName,
+				Format:       file.Format,
+				SizeBytes:    file.SizeBytes,
+			})
+		case domain.ResourceFileKindImage, domain.ResourceFileKindPreview3D:
+			response.Previews = append(response.Previews, PublishedPreviewDTO{
+				ID:     file.ID,
+				Kind:   file.Kind,
+				Format: file.Format,
+				URL:    publishedPreviewURL(published.Resource.ID, file.ID),
+			})
+		}
+	}
+
+	return response
+}
+
+func publishedPreviewURL(resourceID, fileID uuid.UUID) string {
+	return fmt.Sprintf("/api/v1/catalog/resources/%s/previews/%s", resourceID, fileID)
+}
+
+type ResourceRatingDTOResponse struct {
+	Score int16 `json:"score"`
 }

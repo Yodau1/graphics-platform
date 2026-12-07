@@ -22,8 +22,8 @@ func (r *ResourcesRepository) GetPublishedOriginal(
 	defer cancel()
 
 	query := `
-		SELECT f.id, f.resource_id, f.kind, f.storage_key, f.original_name,
-		       f.format, f.size_bytes, f.created_at
+		SELECT f.id, f.resource_id, f.kind, f.original_name,
+		       f.format, f.size_bytes, f.created_at, f.storage_key
 		FROM graphics.resource_files AS f
 		JOIN graphics.resources AS r ON r.id = f.resource_id
 		WHERE f.resource_id = $1
@@ -35,21 +35,9 @@ func (r *ResourcesRepository) GetPublishedOriginal(
 
 	row := r.pool.QueryRow(ctx, query, resourceID, fileID)
 
-	var (
-		file domain.ResourceFile
-		kind string
-	)
+	var model resourceFileModel
 
-	if err := row.Scan(
-		&file.ID,
-		&file.ResourceID,
-		&kind,
-		&file.StorageKey,
-		&file.OriginalName,
-		&file.Format,
-		&file.SizeBytes,
-		&file.CreatedAt,
-	); err != nil {
+	if err := model.ScanStored(row); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.ResourceFile{}, fmt.Errorf("published original not found: %w", core_errors.ErrNotFound)
 		}
@@ -57,7 +45,5 @@ func (r *ResourcesRepository) GetPublishedOriginal(
 		return domain.ResourceFile{}, fmt.Errorf("scan published original: %w", err)
 	}
 
-	file.Kind = domain.ResourceFileKind(kind)
-
-	return file, nil
+	return resourceFileModelToDomain(model), nil
 }

@@ -3,7 +3,6 @@ package resources_postgres_repository
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/google/uuid"
 
@@ -35,21 +34,12 @@ func (r *ResourcesRepository) GetDownloadHistory(
 
 	history := make([]domain.DownloadHistoryEntry, 0)
 	for rows.Next() {
-		var (
-			id            uuid.UUID
-			resourceID    uuid.UUID
-			resourceTitle string
-			originalName  string
-			issuedAt      time.Time
-		)
-
-		if err := rows.Scan(&id, &resourceID, &resourceTitle, &originalName, &issuedAt); err != nil {
+		var model downloadHistoryModel
+		if err := model.Scan(rows); err != nil {
 			return nil, fmt.Errorf("scan download history entry: %w", err)
 		}
 
-		history = append(history, domain.NewDownloadHistoryEntry(
-			id, resourceID, resourceTitle, originalName, issuedAt,
-		))
+		history = append(history, downloadHistoryModelToDomain(model))
 	}
 
 	if err := rows.Err(); err != nil {

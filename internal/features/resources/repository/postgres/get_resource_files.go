@@ -32,25 +32,14 @@ func (r *ResourcesRepository) GetResourceFiles(
 
 	files := make([]domain.ResourceFile, 0)
 	for rows.Next() {
-		var (
-			file domain.ResourceFile
-			kind string
-		)
+		var model resourceFileModel
 
-		if err := rows.Scan(
-			&file.ID,
-			&file.ResourceID,
-			&kind,
-			&file.OriginalName,
-			&file.Format,
-			&file.SizeBytes,
-			&file.CreatedAt,
-		); err != nil {
+		if err := model.Scan(rows); err != nil {
 			return nil, fmt.Errorf("scan resource file: %w", err)
 		}
 
-		file.Kind = domain.ResourceFileKind(kind)
-		files = append(files, file)
+		files = append(files, resourceFileModelToDomain(model))
+
 	}
 
 	if err := rows.Err(); err != nil {

@@ -37,10 +37,7 @@ func (h *ResourcesHTTPHandler) GetResourceFiles(rw http.ResponseWriter, r *http.
 	}
 
 	// Собираем ответ без внутреннего ключа хранения.
-	response := make(GetResourceFilesResponse, len(files))
-	for i, file := range files {
-		response[i] = resourceFileDTOFromDomain(file)
-	}
+	response := GetResourceFilesResponse(resourceFileDTOsFromDomains(files))
 
 	responseHandler.JSONResponse(response, http.StatusOK)
 }

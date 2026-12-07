@@ -37,18 +37,7 @@ func (r *ResourcesRepository) GetResource(
 	var model ResourceModel
 	var tagIDs []uuid.UUID
 
-	if err := row.Scan(
-		&model.ID,
-		&model.Version,
-		&model.AuthorID,
-		&model.CategoryID,
-		&model.Title,
-		&model.Description,
-		&model.Status,
-		&model.CreatedAt,
-		&model.UpdatedAt,
-		&tagIDs,
-	); err != nil {
+	if err := model.Scan(row, &tagIDs); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.Resource{}, fmt.Errorf("resource with id='%s': %w", id, core_errors.ErrNotFound)
 		}

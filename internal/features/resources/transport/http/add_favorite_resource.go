@@ -10,6 +10,8 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
+type AddFavoriteResourceResponse ResourceDTOResponse
+
 func (h *ResourcesHTTPHandler) AddFavoriteResource(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
@@ -32,6 +34,6 @@ func (h *ResourcesHTTPHandler) AddFavoriteResource(w http.ResponseWriter, r *htt
 		responseHandler.ErrorResponse(err, "failed to add favorite resource")
 		return
 	}
-
-	responseHandler.JSONResponse(resourceDTOFromDomain(resource), http.StatusOK)
+	response := AddFavoriteResourceResponse(resourceDTOFromDomain(resource))
+	responseHandler.JSONResponse(response, http.StatusOK)
 }

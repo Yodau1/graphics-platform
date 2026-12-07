@@ -48,24 +48,8 @@ func (r *ResourcesRepository) GetPublishedResource(
 
 	row := r.pool.QueryRow(ctx, query, id)
 
-	var model ResourceModel
-	var published domain.PublishedResource
-	err := row.Scan(
-		&model.ID,
-		&model.Version,
-		&model.AuthorID,
-		&model.CategoryID,
-		&model.Title,
-		&model.Description,
-		&model.Status,
-		&model.CreatedAt,
-		&model.UpdatedAt,
-		&published.AuthorName,
-		&published.CategoryName,
-		&published.Tags,
-		&published.RatingAverage,
-		&published.RatingCount,
-	)
+	var model publishedResourceModel
+	err := model.Scan(row)
 	if errors.Is(err, core_postgres_pool.ErrNoRows) {
 		return domain.PublishedResource{}, fmt.Errorf("published resource not found: %w", core_errors.ErrNotFound)
 	}
@@ -73,7 +57,5 @@ func (r *ResourcesRepository) GetPublishedResource(
 		return domain.PublishedResource{}, fmt.Errorf("scan published resource: %w", err)
 	}
 
-	published.Resource = modelToDomain(model)
-
-	return published, nil
+	return publishedResourceModelToDomain(model), nil
 }

@@ -2,23 +2,12 @@ package resources_transport_http
 
 import (
 	"net/http"
-	"time"
-
-	"github.com/google/uuid"
 
 	core_errors "github.com/Yodau1/graphics-platform/internal/core/errors"
 	core_logger "github.com/Yodau1/graphics-platform/internal/core/logger"
 	core_http_middleware "github.com/Yodau1/graphics-platform/internal/core/transport/http/middleware"
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
-
-type DownloadHistoryEntryDTO struct {
-	ID            uuid.UUID `json:"id"`
-	ResourceID    uuid.UUID `json:"resource_id"`
-	ResourceTitle string    `json:"resource_title"`
-	OriginalName  string    `json:"original_name"`
-	IssuedAt      time.Time `json:"issued_at"`
-}
 
 type DownloadHistoryResponse []DownloadHistoryEntryDTO
 
@@ -42,16 +31,6 @@ func (h *ResourcesHTTPHandler) GetDownloadHistory(w http.ResponseWriter, r *http
 		return
 	}
 
-	response := make(DownloadHistoryResponse, len(history))
-	for i, entry := range history {
-		response[i] = DownloadHistoryEntryDTO{
-			ID:            entry.ID,
-			ResourceID:    entry.ResourceID,
-			ResourceTitle: entry.ResourceTitle,
-			OriginalName:  entry.OriginalName,
-			IssuedAt:      entry.IssuedAt,
-		}
-	}
-
+	response := DownloadHistoryResponse(downloadHistoryDTOsFromDomains(history))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }

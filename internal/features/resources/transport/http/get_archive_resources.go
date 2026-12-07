@@ -9,6 +9,8 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
+type GetArchivedResourcesResponse []ResourceDTOResponse
+
 // GetArchivedResources возвращает архив в том же JSON-формате, что список ресурсов.
 func (h *ResourcesHTTPHandler) GetArchivedResources(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -29,6 +31,6 @@ func (h *ResourcesHTTPHandler) GetArchivedResources(rw http.ResponseWriter, r *h
 		return
 	}
 
-	response := GetResourcesResponse(resourceDTOsFromDomains(resources))
+	response := GetArchivedResourcesResponse(resourceDTOsFromDomains(resources))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }

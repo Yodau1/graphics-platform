@@ -26,21 +26,18 @@ func (r *UsersRepository) GetUserCredentials(
 		WHERE email=$1;
 	`
 
-	var (
-		id           uuid.UUID
-		passwordHash string
-		isActive     bool
-	)
-
 	row := r.pool.QueryRow(ctx, query, email)
-	if err := row.Scan(&id, &passwordHash, &isActive); err != nil {
+
+	var model userCredentialsModel
+	if err := model.Scan(row); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return uuid.Nil, "", false, core_errors.ErrNotFound
 		}
+
 		return uuid.Nil, "", false, fmt.Errorf("scan user credentials: %w", err)
 	}
 
-	return id, passwordHash, isActive, nil
+	return model.ID, model.PasswordHash, model.IsActive, nil
 }
 
 func (r *UsersRepository) SaveUserSession(

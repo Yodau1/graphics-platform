@@ -28,7 +28,7 @@ func (r *PatchResourceRequest) Validate() error {
 	return patch.Validate()
 }
 
-type PatchResourceResponse GetResourceResponse
+type PatchResourceResponse ResourceWithTagsDTOResponse
 
 func (h *ResourcesHTTPHandler) PatchResource(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -63,10 +63,7 @@ func (h *ResourcesHTTPHandler) PatchResource(rw http.ResponseWriter, r *http.Req
 		return
 	}
 
-	response := PatchResourceResponse{
-		ResourceDTOResponse: resourceDTOFromDomain(resource),
-		TagIDs:              resource.TagIDs,
-	}
+	response := PatchResourceResponse(resourceWithTagsDTOFromDomain(resource))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }
 

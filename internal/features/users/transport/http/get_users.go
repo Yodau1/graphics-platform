@@ -43,10 +43,6 @@ func (h *UsersHTTPHandler) GetUsers(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := make(GetUsersResponse, len(users))
-	for i, user := range users {
-		response[i] = userDTOFromDomain(user)
-	}
-
+	response := GetUsersResponse(userDTOsFromDomains(users))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }

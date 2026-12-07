@@ -47,20 +47,17 @@ func (r *ResourcesRepository) GetResourceStatistics(
 
 	row := r.pool.QueryRow(ctx, query, resourceID, authorID)
 
-	var statistics domain.ResourceStatistics
-	if err := row.Scan(
-		&statistics.Views,
-		&statistics.Downloads,
-		&statistics.Favorites,
-		&statistics.RatingAverage,
-		&statistics.RatingCount,
-	); err != nil {
+	var model resourceStatisticsModel
+	if err := model.Scan(row); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
-			return domain.ResourceStatistics{}, fmt.Errorf("resource not found: %w", core_errors.ErrNotFound)
+			return domain.ResourceStatistics{}, fmt.Errorf(
+				"resource not found: %w",
+				core_errors.ErrNotFound,
+			)
 		}
 
 		return domain.ResourceStatistics{}, fmt.Errorf("scan resource statistics: %w", err)
 	}
 
-	return statistics, nil
+	return resourceStatisticsModelToDomain(model), nil
 }

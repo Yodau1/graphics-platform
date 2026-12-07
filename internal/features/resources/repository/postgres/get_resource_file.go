@@ -17,29 +17,17 @@ func (r *ResourcesRepository) GetResourceFile(ctx context.Context, resourceID uu
 	defer cancel() // Освобождаем таймер при выходе из метода.
 
 	query := `
-		SELECT id, resource_id, kind, storage_key, original_name,
-		       format, size_bytes, created_at
+		SELECT id, resource_id, kind, original_name,
+		       format, size_bytes, created_at, storage_key
 		FROM graphics.resource_files
 		WHERE resource_id = $1 AND id = $2 AND retired_at IS NULL;
 	`
 
 	row := r.pool.QueryRow(ctx, query, resourceID, fileID)
 
-	var (
-		file domain.ResourceFile
-		kind string
-	)
+	var model resourceFileModel
 
-	if err := row.Scan(
-		&file.ID,
-		&file.ResourceID,
-		&kind,
-		&file.StorageKey,
-		&file.OriginalName,
-		&file.Format,
-		&file.SizeBytes,
-		&file.CreatedAt,
-	); err != nil {
+	if err := model.ScanStored(row); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.ResourceFile{}, fmt.Errorf("active resource file not found: %w", core_errors.ErrNotFound)
 		}
@@ -47,7 +35,5 @@ func (r *ResourcesRepository) GetResourceFile(ctx context.Context, resourceID uu
 		return domain.ResourceFile{}, fmt.Errorf("scan resource file: %w", err)
 	}
 
-	file.Kind = domain.ResourceFileKind(kind)
-
-	return file, nil
+	return resourceFileModelToDomain(model), nil
 }

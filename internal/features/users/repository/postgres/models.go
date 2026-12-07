@@ -38,3 +38,14 @@ func modelToDomain(model userModel) domain.User {
 		model.IsActive,
 	)
 }
+
+type userCredentialsModel struct {
+	ID           uuid.UUID
+	PasswordHash string
+	IsActive     bool
+}
+
+func (m *userCredentialsModel) Scan(row core_postgres_pool.Row) error {
+	// Порядок полей соответствует SELECT id, password_hash, is_active.
+	return row.Scan(&m.ID, &m.PasswordHash, &m.IsActive)
+}

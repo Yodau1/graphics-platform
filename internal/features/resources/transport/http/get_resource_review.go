@@ -2,7 +2,6 @@ package resources_transport_http
 
 import (
 	"net/http"
-	"time"
 
 	core_errors "github.com/Yodau1/graphics-platform/internal/core/errors"
 	core_logger "github.com/Yodau1/graphics-platform/internal/core/logger"
@@ -11,12 +10,7 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
-type GetResourceReviewResponse struct {
-	ReviewedVersion int64     `json:"reviewed_version"`
-	Decision        string    `json:"decision"`
-	Comment         string    `json:"comment"`
-	CreatedAt       time.Time `json:"created_at"`
-}
+type GetResourceReviewResponse ResourceReviewDTOResponse
 
 // GetResourceReview возвращает последнее решение по карточке.
 func (h *ResourcesHTTPHandler) GetResourceReview(rw http.ResponseWriter, r *http.Request) {
@@ -45,10 +39,6 @@ func (h *ResourcesHTTPHandler) GetResourceReview(rw http.ResponseWriter, r *http
 		return
 	}
 
-	responseHandler.JSONResponse(GetResourceReviewResponse{
-		ReviewedVersion: review.ReviewedVersion,
-		Decision:        review.Decision,
-		Comment:         review.Comment,
-		CreatedAt:       review.CreatedAt,
-	}, http.StatusOK)
+	response := GetResourceReviewResponse(resourceReviewDTOFromDomain(review))
+	responseHandler.JSONResponse(response, http.StatusOK)
 }

@@ -9,6 +9,8 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
+type GetMeResponse UserDTOResponse
+
 // GetMe возвращает профиль пользователя из проверенной сессии
 func (h *UsersHTTPHandler) GetMe(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -22,6 +24,6 @@ func (h *UsersHTTPHandler) GetMe(rw http.ResponseWriter, r *http.Request) {
 		responseHandler.ErrorResponse(core_errors.ErrUnauthorized, "authenticated user required")
 		return
 	}
-
-	responseHandler.JSONResponse(userDTOFromDomain(user), http.StatusOK)
+	response := GetMeResponse(userDTOFromDomain(user))
+	responseHandler.JSONResponse(response, http.StatusOK)
 }

@@ -97,3 +97,180 @@ func (m *catalogResourceModel) Scan(row core_postgres_pool.Row) error {
 func catalogResourceModelToDomain(model catalogResourceModel) domain.CatalogResource {
 	return domain.NewCatalogResource(modelToDomain(model.ResourceModel), model.CoverFileID)
 }
+
+type resourceFileModel struct {
+	ID           uuid.UUID
+	ResourceID   uuid.UUID
+	Kind         string
+	StorageKey   string
+	OriginalName string
+	Format       string
+	SizeBytes    int64
+	CreatedAt    time.Time
+}
+
+func (m *resourceFileModel) Scan(row core_postgres_pool.Row, extra ...any) error {
+	destinations := []any{
+		&m.ID,
+		&m.ResourceID,
+		&m.Kind,
+		&m.OriginalName,
+		&m.Format,
+		&m.SizeBytes,
+		&m.CreatedAt,
+	}
+
+	return row.Scan(append(destinations, extra...)...)
+}
+
+// Чтение ключа, который необходим для открытия файла
+func (m *resourceFileModel) ScanStored(row core_postgres_pool.Row) error {
+	return m.Scan(row, &m.StorageKey)
+}
+
+func resourceFileModelToDomain(model resourceFileModel) domain.ResourceFile {
+	return domain.NewResourceFile(
+		model.ID,
+		model.ResourceID,
+		domain.ResourceFileKind(model.Kind),
+		model.StorageKey,
+		model.OriginalName,
+		model.Format,
+		model.SizeBytes,
+		model.CreatedAt,
+	)
+}
+
+type publishedResourceModel struct {
+	ResourceModel
+	AuthorName    string
+	CategoryName  string
+	Tags          []string
+	RatingAverage *float64
+	RatingCount   int64
+}
+
+func (m *publishedResourceModel) Scan(row core_postgres_pool.Row) error {
+	return m.ResourceModel.Scan(
+		row,
+		&m.AuthorName,
+		&m.CategoryName,
+		&m.Tags,
+		&m.RatingAverage,
+		&m.RatingCount,
+	)
+}
+
+func publishedResourceModelToDomain(model publishedResourceModel) domain.PublishedResource {
+	return domain.PublishedResource{
+		Resource:      modelToDomain(model.ResourceModel),
+		AuthorName:    model.AuthorName,
+		CategoryName:  model.CategoryName,
+		Tags:          model.Tags,
+		RatingAverage: model.RatingAverage,
+		RatingCount:   model.RatingCount,
+	}
+}
+
+type downloadHistoryModel struct {
+	ID            uuid.UUID
+	ResourceID    uuid.UUID
+	ResourceTitle string
+	OriginalName  string
+	IssuedAt      time.Time
+}
+
+func (m *downloadHistoryModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(&m.ID, &m.ResourceID, &m.ResourceTitle, &m.OriginalName, &m.IssuedAt)
+}
+
+func downloadHistoryModelToDomain(model downloadHistoryModel) domain.DownloadHistoryEntry {
+	return domain.NewDownloadHistoryEntry(
+		model.ID,
+		model.ResourceID,
+		model.ResourceTitle,
+		model.OriginalName,
+		model.IssuedAt,
+	)
+}
+
+type resourceReviewModel struct {
+	ReviewedVersion int64
+	Decision        string
+	Comment         string
+	CreatedAt       time.Time
+}
+
+func (m *resourceReviewModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(
+		&m.ReviewedVersion,
+		&m.Decision,
+		&m.Comment,
+		&m.CreatedAt,
+	)
+}
+
+func resourceReviewModelToDomain(model resourceReviewModel) domain.ResourceReview {
+	return domain.ResourceReview{
+		ReviewedVersion: model.ReviewedVersion,
+		Decision:        model.Decision,
+		Comment:         model.Comment,
+		CreatedAt:       model.CreatedAt,
+	}
+}
+
+type resourceStatisticsModel struct {
+	Views         int64
+	Downloads     int64
+	Favorites     int64
+	RatingAverage *float64
+	RatingCount   int64
+}
+
+func (m *resourceStatisticsModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(
+		&m.Views,
+		&m.Downloads,
+		&m.Favorites,
+		&m.RatingAverage,
+		&m.RatingCount,
+	)
+}
+
+func resourceStatisticsModelToDomain(model resourceStatisticsModel) domain.ResourceStatistics {
+	return domain.ResourceStatistics{
+		Views:         model.Views,
+		Downloads:     model.Downloads,
+		Favorites:     model.Favorites,
+		RatingAverage: model.RatingAverage,
+		RatingCount:   model.RatingCount,
+	}
+}
+
+type platformStatisticsModel struct {
+	ResourcesTotal     int64
+	ResourcesPublished int64
+	Views              int64
+	Downloads          int64
+	Favorites          int64
+}
+
+func (m *platformStatisticsModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(
+		&m.ResourcesTotal,
+		&m.ResourcesPublished,
+		&m.Views,
+		&m.Downloads,
+		&m.Favorites,
+	)
+}
+
+func platformStatisticsModelToDomain(model platformStatisticsModel) domain.PlatformStatistics {
+	return domain.PlatformStatistics{
+		ResourcesTotal:     model.ResourcesTotal,
+		ResourcesPublished: model.ResourcesPublished,
+		Views:              model.Views,
+		Downloads:          model.Downloads,
+		Favorites:          model.Favorites,
+	}
+}

@@ -24,8 +24,7 @@ const (
 
 // Структура описывает тип ресурса, который относится к карточке
 type ResourceFile struct {
-	ID uuid.UUID
-	//ID карточки, к которой прикреплен файл
+	ID           uuid.UUID
 	ResourceID   uuid.UUID
 	Kind         ResourceFileKind
 	StorageKey   string
@@ -43,14 +42,27 @@ func CreateResourceFile(
 	sizeBytes int64,
 ) ResourceFile {
 	id := uuid.New()
+	return NewResourceFile(id, resourceID, kind, id.String(), originalName, format, sizeBytes, time.Now().UTC())
+}
+
+func NewResourceFile(
+	id uuid.UUID,
+	resourceID uuid.UUID,
+	kind ResourceFileKind,
+	storageKey string,
+	originalName string,
+	format string,
+	sizeBytes int64,
+	createdAt time.Time,
+) ResourceFile {
 	return ResourceFile{
 		ID:           id,
 		ResourceID:   resourceID,
 		Kind:         kind,
-		StorageKey:   id.String(),
+		StorageKey:   storageKey,
 		OriginalName: originalName,
 		Format:       format,
 		SizeBytes:    sizeBytes,
-		CreatedAt:    time.Now().UTC(),
+		CreatedAt:    createdAt,
 	}
 }

@@ -8,13 +8,9 @@ import (
 	core_http_middleware "github.com/Yodau1/graphics-platform/internal/core/transport/http/middleware"
 	core_http_request "github.com/Yodau1/graphics-platform/internal/core/transport/http/request"
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
-	"github.com/google/uuid"
 )
 
-type GetResourceResponse struct {
-	ResourceDTOResponse
-	TagIDs []uuid.UUID `json:"tag_ids"`
-}
+type GetResourceResponse ResourceWithTagsDTOResponse
 
 func (h *ResourcesHTTPHandler) GetResource(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -39,9 +35,6 @@ func (h *ResourcesHTTPHandler) GetResource(rw http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	response := GetResourceResponse{
-		ResourceDTOResponse: resourceDTOFromDomain(resource),
-		TagIDs:              resource.TagIDs,
-	}
+	response := GetResourceResponse(resourceWithTagsDTOFromDomain(resource))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }

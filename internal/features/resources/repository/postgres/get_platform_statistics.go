@@ -25,16 +25,10 @@ func (r *ResourcesRepository) GetPlatformStatistics(
 
 	row := r.pool.QueryRow(ctx, query)
 
-	var statistics domain.PlatformStatistics
-	if err := row.Scan(
-		&statistics.ResourcesTotal,
-		&statistics.ResourcesPublished,
-		&statistics.Views,
-		&statistics.Downloads,
-		&statistics.Favorites,
-	); err != nil {
+	var model platformStatisticsModel
+	if err := model.Scan(row); err != nil {
 		return domain.PlatformStatistics{}, fmt.Errorf("scan platform statistics: %w", err)
 	}
 
-	return statistics, nil
+	return platformStatisticsModelToDomain(model), nil
 }

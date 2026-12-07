@@ -10,13 +10,7 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
-type GetResourceStatisticsResponse struct {
-	Views         int64    `json:"views"`
-	Downloads     int64    `json:"downloads"`
-	Favorites     int64    `json:"favorites"`
-	RatingAverage *float64 `json:"rating_average"`
-	RatingCount   int64    `json:"rating_count"`
-}
+type GetResourceStatisticsResponse ResourceStatisticsDTOResponse
 
 func (h *ResourcesHTTPHandler) GetResourceStatistics(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -43,11 +37,6 @@ func (h *ResourcesHTTPHandler) GetResourceStatistics(w http.ResponseWriter, r *h
 		return
 	}
 
-	responseHandler.JSONResponse(GetResourceStatisticsResponse{
-		Views:         statistics.Views,
-		Downloads:     statistics.Downloads,
-		Favorites:     statistics.Favorites,
-		RatingAverage: statistics.RatingAverage,
-		RatingCount:   statistics.RatingCount,
-	}, http.StatusOK)
+	response := GetResourceStatisticsResponse(resourceStatisticsDTOFromDomain(statistics))
+	responseHandler.JSONResponse(response, http.StatusOK)
 }

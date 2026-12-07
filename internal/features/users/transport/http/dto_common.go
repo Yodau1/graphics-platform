@@ -27,3 +27,13 @@ func userDTOFromDomain(user domain.User) UserDTOResponse {
 		Version:  user.Version,
 	}
 }
+
+func userDTOsFromDomains(users []domain.User) []UserDTOResponse {
+	// При пустом списке make создаст срез, который сериализуется в [].
+	result := make([]UserDTOResponse, len(users))
+	for i, user := range users {
+		result[i] = userDTOFromDomain(user)
+	}
+
+	return result
+}
