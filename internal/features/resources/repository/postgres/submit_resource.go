@@ -31,12 +31,18 @@ func (r *ResourcesRepository) SubmitResource(ctx context.Context, resource domai
 				AND mr.reviewed_version = r.version
 		)
   		AND EXISTS (
-			SELECT 1
-			FROM graphics.resource_files AS f
-			WHERE f.resource_id = r.id
-				AND f.kind = 'original'
-				AND f.retired_at IS NULL
-  		)
+		    SELECT 1
+		    FROM graphics.resource_files AS f
+		    WHERE f.resource_id = r.id
+		      AND f.retired_at IS NULL
+		    GROUP BY f.resource_id
+		    HAVING bool_or(f.kind = 'original')
+		       AND bool_or(f.kind = 'image')
+		       AND (
+		           NOT bool_or(f.kind = 'original' AND f.format = 'glb')
+		           OR bool_or(f.kind = 'preview_3d' AND f.format = 'glb')
+		       )
+		)
 	RETURNING id, version, author_id, category_id, title, description,
           	status, created_at, updated_at;
 	`
@@ -47,7 +53,7 @@ func (r *ResourcesRepository) SubmitResource(ctx context.Context, resource domai
 
 	if err := model.Scan(row); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
-			return domain.Resource{}, fmt.Errorf("submission requires a current draft with an active original: %w", core_errors.ErrConflict)
+			return domain.Resource{}, fmt.Errorf("submission requires a current draft with all required files: %w", core_errors.ErrConflict)
 		}
 		return domain.Resource{}, fmt.Errorf("scan submitted resource: %w", err)
 	}

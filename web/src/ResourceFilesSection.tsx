@@ -10,6 +10,11 @@ const kinds: Record<FileKind, { label: string; accept: string; formats: string }
   image: { label: 'Обложка', accept: '.png,.jpg,.jpeg', formats: 'PNG или JPEG' },
   preview_3d: { label: '3D-превью', accept: '.glb', formats: 'GLB' },
 }
+const fileLimits: Record<FileKind, number> = {
+  original: 5,
+  image: 1,
+  preview_3d: 1,
+}
 
 export default function ResourceFilesSection({ resource, canEdit, onChanged }: {
   resource: Resource
@@ -53,6 +58,10 @@ export default function ResourceFilesSection({ resource, canEdit, onChanged }: {
 
   if (result.state === 'loading') return <p role="status">Загружаем файлы…</p>
   if (result.state === 'error') return <p role="alert">{message(result.error, 'Не удалось загрузить файлы')}</p>
+
+  // Считаем файлы выбранного назначения из загруженного списка.
+  const activeCount = result.data.filter((file) => file.kind === kind).length
+  const limitReached = activeCount >= fileLimits[kind]
 
   return (
     <section className="stack">
@@ -106,7 +115,14 @@ export default function ResourceFilesSection({ resource, canEdit, onChanged }: {
         </label>
         <label>Файл<input key={kind} type="file" name="file" accept={kinds[kind].accept} required /></label>
         <p className={styles.message}>{kinds[kind].formats}, до 10 МиБ.</p>
-        <button className={styles.primary} type="submit" disabled={busy}>Загрузить</button>
+        {limitReached && (
+          <p className={styles.message}>
+            Достигнут лимит для этого назначения. Можно заменить или удалить существующий файл.
+          </p>
+        )}
+        <button className={styles.primary} type="submit" disabled={busy || limitReached}>
+          Загрузить
+        </button>
       </form>}
     </section>
   )
