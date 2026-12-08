@@ -40,7 +40,7 @@ func (s *UsersService) Login(
 		return "", time.Time{}, fmt.Errorf("compare password hash: %w", err)
 	}
 	if !isActive {
-		return "", time.Time{}, core_errors.ErrUnauthorized
+		return "", time.Time{}, core_errors.ErrAccountBlocked
 	}
 
 	//Если пользователь нашелся, верный пароль и его учетка активна, то выдаем токен сессии

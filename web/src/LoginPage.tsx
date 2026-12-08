@@ -26,6 +26,16 @@ export default function LoginPage() {
       })
 
       if (!response.ok) {
+        if (response.status === 403) {
+          // У ответа 403 могут быть разные причины. Проверяем код из JSON.
+          const body = await response.json().catch(() => null)
+
+          if (body?.error === 'account_blocked') {
+            setMessage('Учётная запись заблокирована.')
+            return
+          }
+        }
+
         setMessage(response.status === 401 ? 'Неверный email или пароль.' : 'Не удалось войти.')
         return
       }

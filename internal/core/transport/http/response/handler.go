@@ -58,8 +58,8 @@ func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	case errors.Is(err, core_errors.ErrUnauthorized):
 		statusCode = http.StatusUnauthorized
 		logFunc = h.log.Debug
-	//означает, что токен действителен, но прав на операцию нет
-	case errors.Is(err, core_errors.ErrForbidden):
+	case errors.Is(err, core_errors.ErrForbidden),
+		errors.Is(err, core_errors.ErrAccountBlocked):
 		statusCode = http.StatusForbidden
 		logFunc = h.log.Debug
 	default:

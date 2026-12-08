@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type SubmitEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError, json, message, request } from './api'
-import type { Resource } from './resourceTypes'
+import type { FavoriteResource, Resource } from './resourceTypes'
 import { useSession } from './session'
 import { useLoad } from './useLoad'
 import { ratingLabel } from './Statistics'
@@ -102,7 +102,7 @@ function GuestActions({ resource }: { resource: PublishedResource }) {
 
 function ResourceActions({ resource }: { resource: PublishedResource }) {
   const [favoriteRevision, setFavoriteRevision] = useState(0)
-  const favorites = useLoad<Resource[]>('/users/me/favorites', favoriteRevision)
+  const favorites = useLoad<FavoriteResource[]>('/users/me/favorites', favoriteRevision)
   const [favoriteBusy, setFavoriteBusy] = useState(false)
   const [favoriteError, setFavoriteError] = useState('')
   const [score, setScore] = useState(0)

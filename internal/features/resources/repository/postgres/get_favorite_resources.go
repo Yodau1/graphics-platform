@@ -11,16 +11,18 @@ import (
 func (r *ResourcesRepository) GetFavoriteResources(
 	ctx context.Context,
 	userID uuid.UUID,
-) ([]domain.Resource, error) {
+) ([]domain.FavoriteResource, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
 	query := `
-		SELECT r.id, r.version, r.author_id, r.category_id, r.title,
-		       r.description, r.status, r.created_at, r.updated_at
+		SELECT r.id,
+		       r.title,
+		       (r.status = 'published' AND u.is_active) AS available
 		FROM graphics.favorites AS f
 		JOIN graphics.resources AS r ON r.id = f.resource_id
-		WHERE f.user_id = $1 AND r.status = 'published'
+		JOIN graphics.users AS u ON u.id = r.author_id
+		WHERE f.user_id = $1
 		ORDER BY f.created_at DESC, r.id DESC;
 	`
 
@@ -30,14 +32,14 @@ func (r *ResourcesRepository) GetFavoriteResources(
 	}
 	defer rows.Close()
 
-	resources := make([]domain.Resource, 0)
+	resources := make([]domain.FavoriteResource, 0)
 	for rows.Next() {
-		var resource ResourceModel
-
-		if err := resource.Scan(rows); err != nil {
+		var model favoriteResourceModel
+		if err := model.Scan(rows); err != nil {
 			return nil, fmt.Errorf("scan favorite resources: %w", err)
 		}
-		resources = append(resources, modelToDomain(resource))
+
+		resources = append(resources, favoriteResourceModelToDomain(model))
 	}
 
 	if err := rows.Err(); err != nil {

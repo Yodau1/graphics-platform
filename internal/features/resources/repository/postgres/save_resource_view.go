@@ -20,8 +20,14 @@ func (r *ResourcesRepository) SaveResourceView(
 	query := `
 		INSERT INTO graphics.resource_views (id, resource_id)
 		SELECT $1, id
-		FROM graphics.resources
-		WHERE id = $2 AND status = 'published';
+		FROM graphics.resources AS r
+		WHERE r.id = $2
+		  AND r.status = 'published'
+		  AND EXISTS (
+		      SELECT 1
+		      FROM graphics.users AS u
+		      WHERE u.id = r.author_id AND u.is_active
+		  );
 	`
 
 	tag, err := r.pool.Exec(ctx, query, uuid.New(), resourceID)

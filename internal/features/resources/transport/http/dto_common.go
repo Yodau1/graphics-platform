@@ -290,3 +290,26 @@ func publishedPreviewURL(resourceID, fileID uuid.UUID) string {
 type ResourceRatingDTOResponse struct {
 	Score int16 `json:"score"`
 }
+
+type FavoriteResourceDTOResponse struct {
+	ID        uuid.UUID `json:"id"`
+	Title     string    `json:"title"`
+	Available bool      `json:"available"`
+}
+
+func favoriteResourceDTOsFromDomains(resources []domain.FavoriteResource) []FavoriteResourceDTOResponse {
+	result := make([]FavoriteResourceDTOResponse, len(resources))
+	for i, resource := range resources {
+		result[i] = FavoriteResourceDTOResponse{
+			ID:        resource.ID,
+			Available: resource.Available,
+		}
+
+		// Отдаём название только для карточки, доступной в каталоге
+		if resource.Available {
+			result[i].Title = resource.Title
+		}
+	}
+
+	return result
+}

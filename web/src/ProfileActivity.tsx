@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { message, request } from './api'
 import { useLoad } from './useLoad'
-import type { Resource } from './resourceTypes'
+import type { FavoriteResource } from './resourceTypes'
 import styles from './AccountPages.module.css'
 
 export function Favorites() {
   const [revision, setRevision] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
-  const favorites = useLoad<Resource[]>('/users/me/favorites', revision)
+  const favorites = useLoad<FavoriteResource[]>('/users/me/favorites', revision)
 
   async function remove(id: string) {
     setBusy(id)
@@ -33,7 +33,11 @@ export function Favorites() {
       ? <p className={styles.panel}>В избранном пока ничего нет. <Link to="/">Открыть каталог</Link></p>
       : <ul className={styles.list}>
           {favorites.data.map((resource) => <li key={resource.id}>
-            <Link to={`/catalog/${resource.id}`}>{resource.title}</Link>
+            {resource.available ? (
+              <Link to={`/catalog/${resource.id}`}>{resource.title}</Link>
+            ) : (
+              <span>Ресурс недоступен</span>
+            )}
             <button type="button" className={styles.secondary} disabled={busy !== null}
               onClick={() => void remove(resource.id)}>Убрать из избранного</button>
           </li>)}

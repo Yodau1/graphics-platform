@@ -24,6 +24,7 @@ func (r *ResourcesRepository) SaveDownload(
 		SELECT $1, $2, f.id, f.original_name
 		FROM graphics.resource_files AS f
 		JOIN graphics.resources AS r ON r.id = f.resource_id
+		JOIN graphics.users AS u ON u.id = r.author_id AND u.is_active
 		WHERE f.id = $3
 		  AND f.resource_id = $4
 		  AND f.storage_key = $5
