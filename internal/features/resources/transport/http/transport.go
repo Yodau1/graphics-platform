@@ -129,7 +129,7 @@ type ResourcesService interface {
 	GetFavoriteResources(
 		ctx context.Context,
 		user domain.User,
-	) ([]domain.Resource, error)
+	) ([]domain.FavoriteResource, error)
 	GetDownloadHistory(
 		ctx context.Context,
 		user domain.User,

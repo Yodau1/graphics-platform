@@ -7,6 +7,12 @@ export type User = {
   version: number
 }
 
+export type FavoriteResource = {
+  id: string
+  title: string
+  available: boolean
+}
+
 export type Category = { id: string; name: string; version: number }
 
 export type Tag = { id: string; name: string; version: number }

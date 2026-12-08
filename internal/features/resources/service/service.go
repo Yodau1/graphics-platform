@@ -112,7 +112,7 @@ type ResourcesRepository interface {
 	GetFavoriteResources(
 		ctx context.Context,
 		userID uuid.UUID,
-	) ([]domain.Resource, error)
+	) ([]domain.FavoriteResource, error)
 	GetDownloadHistory(
 		ctx context.Context,
 		userID uuid.UUID,

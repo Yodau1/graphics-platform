@@ -22,8 +22,14 @@ func (r *ResourcesRepository) SaveResourceRating(
 	query := `
 		INSERT INTO graphics.resource_ratings (resource_id, user_id, score)
 		SELECT id, $2, $3
-		FROM graphics.resources
-		WHERE id = $1 AND status = 'published'
+		FROM graphics.resources AS r
+		WHERE r.id = $1
+		  AND r.status = 'published'
+		  AND EXISTS (
+		      SELECT 1
+		      FROM graphics.users AS u
+		      WHERE u.id = r.author_id AND u.is_active
+		  )
 		ON CONFLICT (resource_id, user_id)
 		-- EXCLUDED.score — значение из новой попытки вставки
 		DO UPDATE SET score = EXCLUDED.score;

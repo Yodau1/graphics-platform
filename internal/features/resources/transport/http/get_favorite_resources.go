@@ -9,7 +9,7 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
-type GetFavoriteResourcesResponse []ResourceDTOResponse
+type GetFavoriteResourcesResponse []FavoriteResourceDTOResponse
 
 func (h *ResourcesHTTPHandler) GetFavoriteResources(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -30,6 +30,6 @@ func (h *ResourcesHTTPHandler) GetFavoriteResources(w http.ResponseWriter, r *ht
 		return
 	}
 
-	response := GetFavoriteResourcesResponse(resourceDTOsFromDomains(resources))
+	response := GetFavoriteResourcesResponse(favoriteResourceDTOsFromDomains(resources))
 	responseHandler.JSONResponse(response, http.StatusOK)
 }

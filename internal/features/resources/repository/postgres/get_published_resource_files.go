@@ -22,6 +22,7 @@ func (r *ResourcesRepository) GetPublishedResourceFiles(
 		       f.format, f.size_bytes, f.created_at
 		FROM graphics.resource_files AS f
 		JOIN graphics.resources AS r ON r.id = f.resource_id
+		JOIN graphics.users AS u ON u.id = r.author_id AND u.is_active
 		WHERE r.id = $1
 		  AND r.status = 'published'
 		  AND f.retired_at IS NULL

@@ -43,7 +43,9 @@ func (r *ResourcesRepository) GetPublishedResource(
 		    FROM graphics.resource_ratings AS rr
 		    WHERE rr.resource_id = r.id
 		) AS rating
-		WHERE r.id = $1 AND r.status = 'published';
+		WHERE r.id = $1
+			AND r.status = 'published'
+			AND u.is_active;
 	`
 
 	row := r.pool.QueryRow(ctx, query, id)

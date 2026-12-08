@@ -25,8 +25,14 @@ func (r *ResourcesRepository) AddFavoriteResource(
 		WITH published_resource AS (
 			SELECT id, version, author_id, category_id, title,
 			       description, status, created_at, updated_at
-			FROM graphics.resources
-			WHERE id = $2 AND status = 'published'
+			FROM graphics.resources AS r
+			WHERE r.id = $2
+			  AND r.status = 'published'
+			  AND EXISTS (
+			      SELECT 1
+			      FROM graphics.users AS u
+			      WHERE u.id = r.author_id AND u.is_active
+			  )
 		),
 		added_favorite AS (
 			INSERT INTO graphics.favorites (user_id, resource_id)

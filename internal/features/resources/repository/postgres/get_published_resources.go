@@ -33,26 +33,27 @@ func (r *ResourcesRepository) GetPublishedResources(
            ORDER BY f.created_at DESC, f.id DESC
            LIMIT 1
        )
-FROM graphics.resources AS r
-	WHERE r.status = 'published'
-	  AND ($2::uuid IS NULL OR r.category_id = $2)
-	  AND ($1 = '' OR strpos(lower(r.title), lower($1)) > 0)
-	  AND ($3::uuid IS NULL OR EXISTS (
-	      SELECT 1
-	      FROM graphics.resource_tags AS rt
-	      WHERE rt.resource_id = r.id
-	        AND rt.tag_id = $3
-	  ))
-	  AND ($4::text = '' OR EXISTS (
-	      SELECT 1
-	      FROM graphics.resource_files AS f
-	      WHERE f.resource_id = r.id
-	        AND f.kind = 'original'
-	        AND f.retired_at IS NULL
-	        AND f.format = $4
-	  ))
-	ORDER BY r.updated_at DESC NULLS LAST, r.id DESC
-	LIMIT $5 OFFSET $6;
+	FROM graphics.resources AS r
+	JOIN graphics.users AS u ON u.id = r.author_id AND u.is_active
+		WHERE r.status = 'published'
+		  AND ($2::uuid IS NULL OR r.category_id = $2)
+		  AND ($1 = '' OR strpos(lower(r.title), lower($1)) > 0)
+		  AND ($3::uuid IS NULL OR EXISTS (
+		      SELECT 1
+		      FROM graphics.resource_tags AS rt
+		      WHERE rt.resource_id = r.id
+		        AND rt.tag_id = $3
+		  ))
+		  AND ($4::text = '' OR EXISTS (
+		      SELECT 1
+		      FROM graphics.resource_files AS f
+		      WHERE f.resource_id = r.id
+		        AND f.kind = 'original'
+		        AND f.retired_at IS NULL
+		        AND f.format = $4
+		  ))
+		ORDER BY r.updated_at DESC NULLS LAST, r.id DESC
+		LIMIT $5 OFFSET $6;
 `
 
 	rows, err := r.pool.Query(ctx, query, search, categoryID, tagID, format, limit, offset)

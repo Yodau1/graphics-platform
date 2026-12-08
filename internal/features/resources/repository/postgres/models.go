@@ -274,3 +274,21 @@ func platformStatisticsModelToDomain(model platformStatisticsModel) domain.Platf
 		Favorites:          model.Favorites,
 	}
 }
+
+type favoriteResourceModel struct {
+	ID        uuid.UUID
+	Title     string
+	Available bool
+}
+
+func (m *favoriteResourceModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(&m.ID, &m.Title, &m.Available)
+}
+
+func favoriteResourceModelToDomain(model favoriteResourceModel) domain.FavoriteResource {
+	return domain.FavoriteResource{
+		ID:        model.ID,
+		Title:     model.Title,
+		Available: model.Available,
+	}
+}

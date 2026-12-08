@@ -22,12 +22,22 @@ func (r *UsersRepository) UpdateUserStatus(
 	defer cancel()
 
 	query := `
+	WITH updated_user AS (
 		UPDATE graphics.users
 		SET is_active = $1,
 		    version = version + 1
 		WHERE id = $2 AND version = $3
-		RETURNING id, name, email, role, is_active, version;
-	`
+		RETURNING id, name, email, role, is_active, version
+	),
+	deleted_sessions AS (
+		-- Удаляем все сессии пользователя при переходе в заблокированное состояние.
+		DELETE FROM graphics.user_sessions AS s
+		USING updated_user AS u
+		WHERE s.user_id = u.id AND u.is_active = false
+	)
+	SELECT id, name, email, role, is_active, version
+	FROM updated_user;
+`
 
 	row := r.pool.QueryRow(ctx, query, isActive, id, version)
 
