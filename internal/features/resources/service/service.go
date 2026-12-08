@@ -126,6 +126,7 @@ type ResourcesRepository interface {
 		ctx context.Context,
 		userID uuid.UUID,
 		file domain.ResourceFile,
+		publishedOnly bool,
 	) error
 	AddFavoriteResource(
 		ctx context.Context,

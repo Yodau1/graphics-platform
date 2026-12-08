@@ -139,6 +139,7 @@ type ResourcesService interface {
 		user domain.User,
 		resourceID uuid.UUID,
 		fileID uuid.UUID,
+		publishedOnly bool,
 	) (domain.ResourceFile, io.ReadSeekCloser, error)
 	AddFavoriteResource(
 		ctx context.Context,
@@ -365,6 +366,12 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Path:       "/admin/resources/{id}/history",
 			Handler:    h.GetResourceHistory,
 			Middleware: adminMiddleware,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/resources/{id}/files/{fileId}/download",
+			Handler:    h.DownloadPrivateOriginal,
+			Middleware: auth,
 		},
 	}
 }

@@ -80,7 +80,8 @@ export default function ResourceFilesSection({ resource, canEdit, onChanged }: {
               {file.kind === 'preview_3d' && <Suspense fallback={<p role="status">Подключаем 3D-просмотр…</p>}>
                 <ModelPreview src={preview} alt={file.original_name} />
               </Suspense>}
-
+              
+              {file.kind === 'original' && ( <a className={styles.secondary}href={`/api/v1${base}/files/${encodeURIComponent(file.id)}/download`}>Скачать оригинал</a>)}
               {canEdit && <div className={styles.accountActions}>
                 <button className={styles.secondary} type="button" disabled={busy}
                   onClick={() => setReplacing(replacing === file.id ? null : file.id)}>
