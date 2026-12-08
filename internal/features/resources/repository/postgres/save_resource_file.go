@@ -19,7 +19,7 @@ func (r *ResourcesRepository) SaveResourceFile(
 
 	query := `
 		WITH updated_resource AS (
-			UPDATE graphics.resources
+			UPDATE graphics.resources AS r
 			SET status = 'draft',
 			    version = version + 1,
 			    updated_at = $4
@@ -27,6 +27,13 @@ func (r *ResourcesRepository) SaveResourceFile(
 			  AND author_id = $2
 			  AND version = $3
 			  AND status = $11
+			  AND (
+			    SELECT COUNT(*)
+			    FROM graphics.resource_files AS f
+			    WHERE f.resource_id = r.id
+			      AND f.kind = $6
+			      AND f.retired_at IS NULL
+			) < CASE WHEN $6 = 'original' THEN 5 ELSE 1 END
 			RETURNING id
 		)
 		INSERT INTO graphics.resource_files (
@@ -56,9 +63,9 @@ func (r *ResourcesRepository) SaveResourceFile(
 		return fmt.Errorf("save resource file metadata: %w", err)
 	}
 
-	// Ноль вставок означает, что карточка изменилась после чтения
+	// Ноль вставок означает, что карточка изменилась или достигнут лимит файлов
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("resource changed concurrently: %w", core_errors.ErrConflict)
+		return fmt.Errorf("resource changed or active file limit reached: %w", core_errors.ErrConflict)
 	}
 
 	return nil

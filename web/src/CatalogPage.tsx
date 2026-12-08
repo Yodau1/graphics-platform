@@ -104,9 +104,11 @@ export default function CatalogPage() {
             const categoryName = categoryList.find((item) => item.id === resource.category_id)?.name
             return <li className={styles.panel} key={resource.id}>
             <div className="catalog-card-cover">
-                {resource.cover_url && (
-                  <img src={resource.cover_url} alt="" loading="lazy" />
-                )}
+              {resource.cover_url ? (
+                <img src={resource.cover_url} alt="" loading="lazy" />
+              ) : (
+                <span>Нет обложки</span>
+              )}
             </div>
               {categoryName && <span className={styles.status}>{categoryName}</span>}
               <h2><Link to={`/catalog/${resource.id}`} state={{ catalogQuery: params.toString() }}>{resource.title}</Link></h2>

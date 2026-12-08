@@ -119,7 +119,22 @@ function SubmitResource({ resourcePath, base, onSubmitted }: {
   const files = useLoad<ResourceFile[]>(`${resourcePath}/files`)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
-  const hasOriginal = files.state === 'ready' && files.data.some((file) => file.kind === 'original')
+  const activeFiles = files.state === 'ready' ? files.data : []
+
+  // some возвращает true, как только находит подходящий файл.
+  const hasOriginal = activeFiles.some((file) => file.kind === 'original')
+  const hasCover = activeFiles.some((file) => file.kind === 'image')
+  const hasGLBOriginal = activeFiles.some(
+    (file) => file.kind === 'original' && file.format === 'glb',
+  )
+  const hasGLBPreview = activeFiles.some(
+    (file) => file.kind === 'preview_3d' && file.format === 'glb',
+  )
+
+const canSubmit = files.state === 'ready'
+  && hasOriginal
+  && hasCover
+  && (!hasGLBOriginal || hasGLBPreview)
 
   async function submit() {
     setSending(true)
@@ -128,7 +143,7 @@ function SubmitResource({ resourcePath, base, onSubmitted }: {
       await request<Resource>(`${resourcePath}/submit`, { method: 'POST' })
       onSubmitted()
     } catch (problem) {
-      setError(message(problem, 'Не удалось отправить карточку', 'Карточка изменилась или оригинал недоступен. Обновите страницу.'))
+      setError(message(problem, 'Не удалось отправить карточку', 'Карточка изменилась или в ней не хватает файлов. Обновите страницу.'))
     } finally {
       setSending(false)
     }
@@ -137,12 +152,24 @@ function SubmitResource({ resourcePath, base, onSubmitted }: {
   return (
     <section className={styles.panel}>
       <h2>Отправка на проверку</h2>
-      {hasOriginal && <p>Сохраните изменения перед отправкой карточки.</p>}
-      {files.state === 'loading' && <p role="status">Проверяем наличие оригинала…</p>}
-      {files.state === 'error' && <p role="alert">{message(files.error, 'Не удалось проверить наличие оригинала')}</p>}
-      {files.state === 'ready' && !hasOriginal && <p><Link to={`${base}/files`}>Загрузите оригинал</Link>, чтобы отправить карточку.</p>}
+      {canSubmit && <p>Сохраните изменения перед отправкой карточки.</p>}
+      {files.state === 'loading' && <p role="status">Проверяем файлы карточки…</p>}
+      {files.state === 'error' && (
+        <p role="alert">{message(files.error, 'Не удалось проверить файлы карточки.')}</p>
+      )}
+      {files.state === 'ready' && !canSubmit && (
+        <>
+          <p>Для отправки на модерацию загрузите недостающие файлы.</p>
+          <ul>
+            {!hasOriginal && <li>Оригинал</li>}
+            {!hasCover && <li>Обложка PNG или JPEG</li>}
+            {hasGLBOriginal && !hasGLBPreview && <li>3D-превью GLB</li>}
+          </ul>
+          <Link to={`${base}/files`}>Перейти к файлам</Link>
+        </>
+      )}
       {error && <p role="alert">{error}</p>}
-      <button className={styles.primary} disabled={!hasOriginal || sending} onClick={() => void submit()}>
+      <button className={styles.primary} disabled={!canSubmit || sending} onClick={() => void submit()}>
         {sending ? 'Отправляем…' : 'Отправить на модерацию'}
       </button>
     </section>
