@@ -160,6 +160,11 @@ type ResourcesRepository interface {
 		ctx context.Context,
 		resource domain.Resource,
 	) ([]domain.ResourceHistory, error)
+	GetResourceRating(
+		ctx context.Context,
+		userID uuid.UUID,
+		resourceID uuid.UUID,
+	) (*int16, error)
 }
 
 type ResourceFileStorage interface {

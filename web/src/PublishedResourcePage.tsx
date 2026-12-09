@@ -1,11 +1,12 @@
-import { lazy, Suspense, useState, type SubmitEvent } from 'react'
+import { lazy, Suspense, useState} from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { ApiError, json, message, request } from './api'
+import { ApiError, message, request } from './api'
 import type { FavoriteResource, Resource } from './resourceTypes'
 import { useSession } from './session'
 import { useLoad } from './useLoad'
 import { ratingLabel } from './Statistics'
 import styles from './AccountPages.module.css'
+import ResourceRatingForm from './ResourceRatingForm'
 
 const ModelPreview = lazy(() => import('./ModelPreview'))
 
@@ -79,7 +80,7 @@ export default function PublishedResourcePage() {
             )}
           </section>
           {session.state === 'ready' && (session.user
-            ? <ResourceActions key={`${session.user.id}:${resource.id}`} resource={resource} />
+            ? <ResourceActions key={`${session.user.id}:${resource.id}`} resource={resource} canRate={session.user.id !== resource.author_id}/>
             : <GuestActions resource={resource} />)}
         </aside>
       </div>}
@@ -100,15 +101,13 @@ function GuestActions({ resource }: { resource: PublishedResource }) {
   </section>
 }
 
-function ResourceActions({ resource }: { resource: PublishedResource }) {
+function ResourceActions({ resource, canRate }: {
+  resource: PublishedResource
+  canRate: boolean}) {
   const [favoriteRevision, setFavoriteRevision] = useState(0)
   const favorites = useLoad<FavoriteResource[]>('/users/me/favorites', favoriteRevision)
   const [favoriteBusy, setFavoriteBusy] = useState(false)
   const [favoriteError, setFavoriteError] = useState('')
-  const [score, setScore] = useState(0)
-  const [savedScore, setSavedScore] = useState<number | null>(null)
-  const [ratingBusy, setRatingBusy] = useState(false)
-  const [ratingError, setRatingError] = useState('')
   const [downloadBusy, setDownloadBusy] = useState<string | null>(null)
   const [downloadError, setDownloadError] = useState('')
   const base = `/catalog/resources/${encodeURIComponent(resource.id)}`
@@ -126,21 +125,6 @@ function ResourceActions({ resource }: { resource: PublishedResource }) {
       setFavoriteError(message(problem, 'Не удалось обновить избранное'))
     } finally {
       setFavoriteBusy(false)
-    }
-  }
-
-  async function rate(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (score < 1 || score > 5) return
-    setRatingBusy(true)
-    setRatingError('')
-    try {
-      const result = await request<{ score: number }>(`${base}/rating`, json('POST', { score }))
-      setSavedScore(result.score)
-    } catch (problem) {
-      setRatingError(message(problem, 'Не удалось сохранить оценку'))
-    } finally {
-      setRatingBusy(false)
     }
   }
 
@@ -187,34 +171,17 @@ function ResourceActions({ resource }: { resource: PublishedResource }) {
       <Link to="/my-resources/downloads">История скачиваний</Link>
     </section>
     <section className={styles.panel}>
-      <h2>Избранное и оценка</h2>
+      <h2>{canRate ? 'Избранное и оценка' : 'Избранное'}</h2>
       {favorites.state === 'error' && <p role="alert">{message(favorites.error, 'Не удалось загрузить избранное')}</p>}
       {favoriteError && <p role="alert">{favoriteError}</p>}
       <button type="button" className={styles.secondary} disabled={favoriteBusy || favorites.state !== 'ready'}
         onClick={() => void toggleFavorite()}>
         {favorites.state === 'loading' ? 'Проверяем избранное…' : favorite ? 'Убрать из избранного' : 'Добавить в избранное'}
       </button>
-      <form className="rating-form" onSubmit={rate}>
-        <fieldset className="tag-picker" disabled={ratingBusy}>
-          <legend>Ваша оценка</legend>
-          <div className="rating-stars">
-            {[1, 2, 3, 4, 5].map((value) => <label key={value} className={value <= score ? 'selected-star' : ''}>
-              <input type="radio" name="score" value={value} checked={value === score}
-                aria-label={`Оценка ${value} из 5`} onChange={() => setScore(value)} />
-              <span aria-hidden="true">{value <= score ? '★' : '☆'}</span>
-            </label>)}
-          </div>
-        </fieldset>
-        <button type="submit" className={styles.secondary} disabled={ratingBusy || score < 1}>
-          {ratingBusy ? 'Сохраняем…' : 'Сохранить оценку'}
-        </button>
-        {ratingError && <p role="alert">{ratingError}</p>}
-        {savedScore !== null && <p role="status">Ваша оценка сохранена: {savedScore} из 5. Средняя обновится при следующем открытии карточки.</p>}
-      </form>
+      {canRate && <ResourceRatingForm path={`${base}/rating`} />}
     </section>
   </>
 }
-
 
 function attachmentName(disposition: string | null, fallback: string): string {
   const encoded = disposition?.match(/filename\*=utf-8''([^;]+)/i)?.[1]
