@@ -29,7 +29,15 @@ func (s *ResourcesService) GetResourcePreview(
 	}
 
 	//открываем только обложки и 3D-превью
-	if file.Kind != domain.ResourceFileKindImage && file.Kind != domain.ResourceFileKindPreview3D {
+	switch file.Kind {
+	case domain.ResourceFileKindImage, domain.ResourceFileKindPreview3D:
+		// Обложка и 3D-превью доступны тем, кто может открыть закрытую карточку
+	case domain.ResourceFileKindOriginal:
+		// Сам оригинал может открыть для проверки только администратор
+		if user.Role != domain.UserRoleAdmin {
+			return domain.ResourceFile{}, nil, core_errors.ErrNotFound
+		}
+	default:
 		return domain.ResourceFile{}, nil, core_errors.ErrNotFound
 	}
 
