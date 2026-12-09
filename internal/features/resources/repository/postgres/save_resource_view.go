@@ -22,7 +22,7 @@ func (r *ResourcesRepository) SaveResourceView(
 		SELECT $1, id
 		FROM graphics.resources AS r
 		WHERE r.id = $2
-		  AND r.status = 'published'
+		  AND r.published_version IS NOT NULL
 		  AND EXISTS (
 		      SELECT 1
 		      FROM graphics.users AS u

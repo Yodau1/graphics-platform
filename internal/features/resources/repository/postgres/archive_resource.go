@@ -16,6 +16,7 @@ func (r *ResourcesRepository) ArchiveResource(ctx context.Context, resource doma
 	query := `
 		UPDATE graphics.resources
 		SET status = 'archived',
+			published_version = NULL,
 		    updated_at = CURRENT_TIMESTAMP
 		WHERE id = $1 AND version = $2 AND status = $3;
 	`

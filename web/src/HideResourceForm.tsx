@@ -4,7 +4,7 @@ import { json, message, request } from './api'
 import type { Resource } from './resourceTypes'
 import styles from './AccountPages.module.css'
 
-export default function HideResourceForm({ resource, onHidden }: { resource: Resource; onHidden: () => void }) {
+export default function HideResourceForm({ resource, publishedVersion, onHidden }: { resource: Resource; publishedVersion: number; onHidden: () => void }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -20,8 +20,9 @@ export default function HideResourceForm({ resource, onHidden }: { resource: Res
     setError('')
     try {
       // Сервер сверяет версию опубликованной карточки перед сменой статуса.
-      await request<Resource>(`/moderation/resources/${encodeURIComponent(resource.id)}/hide`,
-        json('POST', { version: resource.version, reason }))
+      await request<Resource>(
+        `/moderation/resources/${encodeURIComponent(resource.id)}/hide`,
+        json('POST', { version: publishedVersion, reason }),)
       onHidden()
       navigate(`/moderation/${resource.id}`, { replace: true })
     } catch (problem) {

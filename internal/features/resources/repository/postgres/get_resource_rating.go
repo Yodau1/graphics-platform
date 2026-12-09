@@ -25,7 +25,7 @@ func (r *ResourcesRepository) GetResourceRating(
 		JOIN graphics.users AS u ON u.id = r.author_id AND u.is_active
 		LEFT JOIN graphics.resource_ratings AS rating
 			ON rating.resource_id = r.id AND rating.user_id = $2
-		WHERE r.id = $1 AND r.status = 'published';
+		WHERE r.id = $1 AND r.published_version IS NOT NULL;
 	`
 
 	row := r.pool.QueryRow(ctx, query, resourceID, userID)

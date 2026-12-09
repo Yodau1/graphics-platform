@@ -89,6 +89,7 @@ type ResourcesRepository interface {
 	GetPublishedResourceFiles(
 		ctx context.Context,
 		resourceID uuid.UUID,
+		version int64,
 	) ([]domain.ResourceFile, error)
 	HideResource(
 		ctx context.Context,
@@ -169,6 +170,10 @@ type ResourcesRepository interface {
 		ctx context.Context,
 		resource domain.Resource,
 	) error
+	IsResourceFileInPublication(
+		ctx context.Context,
+		storageKey string,
+	) (bool, error)
 }
 
 type ResourceFileStorage interface {

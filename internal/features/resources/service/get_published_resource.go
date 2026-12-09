@@ -20,7 +20,7 @@ func (s *ResourcesService) GetPublishedResource(
 		return domain.PublishedResource{}, fmt.Errorf("get published resource from repository: %w", err)
 	}
 
-	files, err := s.resourcesRepository.GetPublishedResourceFiles(ctx, published.Resource.ID)
+	files, err := s.resourcesRepository.GetPublishedResourceFiles(ctx, published.Resource.ID, published.Resource.Version)
 	if err != nil {
 		return domain.PublishedResource{}, fmt.Errorf("get published resource files: %w", err)
 	}

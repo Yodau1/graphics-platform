@@ -17,11 +17,13 @@ func (r *ResourcesRepository) GetFavoriteResources(
 
 	query := `
 		SELECT r.id,
-		       r.title,
-		       (r.status = 'published' AND u.is_active) AS available
+		       COALESCE(p.title, ''),
+		       (p.resource_id IS NOT NULL AND u.is_active) AS available
 		FROM graphics.favorites AS f
 		JOIN graphics.resources AS r ON r.id = f.resource_id
 		JOIN graphics.users AS u ON u.id = r.author_id
+		LEFT JOIN graphics.resource_publications AS p
+		  ON p.resource_id = r.id AND p.version = r.published_version
 		WHERE f.user_id = $1
 		ORDER BY f.created_at DESC, r.id DESC;
 	`

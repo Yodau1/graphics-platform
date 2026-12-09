@@ -22,15 +22,14 @@ func (r *ResourcesRepository) GetPublishedOriginal(
 	defer cancel()
 
 	query := `
-		SELECT f.id, f.resource_id, f.kind, f.original_name,
+		SELECT f.file_id, f.resource_id, f.kind, f.original_name,
 		       f.format, f.size_bytes, f.created_at, f.storage_key
-		FROM graphics.resource_files AS f
-		JOIN graphics.resources AS r ON r.id = f.resource_id
+		FROM graphics.resources AS r
 		JOIN graphics.users AS u ON u.id = r.author_id AND u.is_active
-		WHERE f.resource_id = $1
-		  AND f.id = $2
-		  AND r.status = 'published'
-		  AND f.retired_at IS NULL
+		JOIN graphics.resource_publication_files AS f
+		  ON f.resource_id = r.id AND f.version = r.published_version
+		WHERE r.id = $1
+		  AND f.file_id = $2
 		  AND f.kind = 'original';
 	`
 

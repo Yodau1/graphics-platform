@@ -14,6 +14,9 @@ import type { Resource, ResourceFile } from './resourceTypes'
 import styles from './AccountPages.module.css'
 
 type Section = 'overview' | 'files' | 'edit' | 'review' | 'hide'
+type ResourceDetails = Resource & {
+  published_version: number | null
+}
 
 export default function ResourceDetailsPage({ section, moderation = false }: {
   section: Section
@@ -24,7 +27,7 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
   const { session } = useSession()
   const [revision, setRevision] = useState(0)
   const apiPath = `/resources/${encodeURIComponent(id)}`
-  const result = useLoad<Resource>(apiPath, revision)
+  const result = useLoad<ResourceDetails>(apiPath, revision)
   const resource = result.state === 'ready' ? result.data : null
   const base = `${moderation ? '/moderation' : '/my-resources'}/${encodeURIComponent(id)}`
   const user = session.state === 'ready' ? session.user : null
@@ -69,8 +72,8 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
           {(!moderation || resource.status === 'pending') &&
             <NavLink to={`${base}/review`}>{moderation ? 'Принять решение' : 'Решение модерации'}</NavLink>}
           {user?.role === 'admin' && <Link to={`/admin/resources/${resource.id}/history`}>История модерации</Link>}
-          {moderation && resource.status === 'published' &&
-            <NavLink to={`${base}/hide`}>Снять с публикации</NavLink>}
+          {moderation && resource.published_version !== null && (
+            <NavLink to={`${base}/hide`}>Снять с публикации</NavLink>)}
         </nav>
 
         {section === 'overview' && <div className="stack"><section className={styles.panel}>
@@ -89,6 +92,7 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
             onChanged={reload}
           />
         )}
+
 
         {section === 'edit' && (readOnly
           ? <p className={styles.panel}>Карточка доступна для просмотра.</p>
@@ -109,8 +113,13 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
             </div>
         )}
 
-        {section === 'hide' && (moderation && resource.status === 'published'
-          ? <HideResourceForm key={`${id}:${resource.version}`} resource={resource} onHidden={reload} />
+        {section === 'hide' && (moderation && resource.published_version !== null
+          ? <HideResourceForm
+              key={`${id}:${resource.published_version}`}
+              resource={resource}
+              publishedVersion={resource.published_version}
+              onHidden={reload}
+            />
           : <p className={styles.panel}>Снять с публикации можно опубликованную карточку.</p>)}
       </>}
     </main>
