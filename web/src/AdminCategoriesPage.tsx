@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import { useState, type SubmitEvent } from 'react'
 import { Link, NavLink } from 'react-router'
 import { json, message, request } from './api'
@@ -59,6 +60,7 @@ export default function AdminCategoriesPage() {
 
   return (
     <main className={styles.page}>
+      <BackNavigation fallback="/my-resources" />
       <h1>Категории</h1>
       <AdminNavigation />
       <div className="admin-grid">

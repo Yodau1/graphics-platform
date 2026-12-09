@@ -1,4 +1,5 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import BackNavigation from './BackNavigation'
 import Layout, { RequireSession } from './Layout'
 import CatalogPage from './CatalogPage'
 import RegisterPage from './RegisterPage'
@@ -59,7 +60,7 @@ export default function App() {
             <Route path="admin/categories/:id/edit" element={<AdminCategoryEditPage />} />
           </Route>
 
-          <Route path="*" element={<main className={styles.page}><h1>Страница не найдена</h1><Link to="/">В каталог</Link></main>} />
+          <Route path="*" element={<main className={styles.page}><BackNavigation /><h1>Страница не найдена</h1></main>} />
         </Route>
       </Routes>
     </BrowserRouter>

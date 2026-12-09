@@ -60,7 +60,7 @@ export default function ResourceReviewForm({ resource }: Props) {
       }
 
       // Очередь загрузится снова. Проверенная карточка из неё исчезнет.
-      navigate('/moderation', { replace: true })
+      navigate('/moderation', { replace: true, state: { decision } })
     } catch {
       setError('Не удалось связаться с сервером.')
     } finally {

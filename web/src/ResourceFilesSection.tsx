@@ -20,7 +20,7 @@ export default function ResourceFilesSection({ resource, canEdit, canPreviewOrig
   resource: Resource
   canEdit: boolean
   canPreviewOriginal: boolean
-  onChanged: () => void
+  onChanged: (notice: string) => void
 }) {
   const base = `/resources/${encodeURIComponent(resource.id)}`
   const result = useLoad<ResourceFile[]>(`${base}/files`, resource.version)
@@ -38,7 +38,12 @@ export default function ResourceFilesSection({ resource, canEdit, canPreviewOrig
       // Fetch сам добавляет границу multipart. PUT передаёт только file, POST ещё и kind.
       await request<ResourceFile | void>(path, { method, body })
       setReplacing(null)
-      onChanged()
+      const notice = {
+        POST: 'Файл загружен.',
+        PUT: 'Файл заменён.',
+        DELETE: 'Файл удалён из карточки.',
+      }[method]
+      onChanged(notice)
     } catch (problem) {
       setError(message(problem, 'Не удалось сохранить изменения файла',
         'Файл уже существует или состояние карточки изменилось. Обновите страницу.'))

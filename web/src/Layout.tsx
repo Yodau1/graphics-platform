@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import BackNavigation from './BackNavigation'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { ApiError, request } from './api'
 import type { User } from './resourceTypes'
@@ -43,20 +44,32 @@ export default function Layout() {
     }}>
       <header className="site-header">
         <div className="site-header-inner">
-          <Link className="site-brand" to="/">Графическая платформа</Link>
+          <Link className="site-brand" to="/">
+            <span className="brand-mark" aria-hidden="true"><img src="/site-logo.svg" alt="" width="34" height="34" /></span>
+            <span>Графическая<span className="brand-tail"> платформа</span></span>
+          </Link>
           <nav className="site-nav" aria-label="Основная навигация">
             <NavLink to="/" end>Каталог</NavLink>
-            {user && <NavLink to="/my-resources">Профиль</NavLink>}
-            {user?.role === 'admin' && <>
-              <NavLink to="/moderation">Модерация</NavLink>
-              <NavLink to="/admin/categories">Управление</NavLink>
-            </>}
-            {session.state === 'ready' && !user && <>
-              <NavLink to="/login">Вход</NavLink>
-              <NavLink to="/register">Регистрация</NavLink>
-            </>}
-            {session.state === 'error' && <Link to="/my-resources">Профиль</Link>}
+            {user?.role === 'author' && <NavLink to="/my-resources/list">Мои карточки</NavLink>}
+            {user?.role === 'admin' && (
+              <>
+                <NavLink to="/moderation">Модерация</NavLink>
+                <NavLink to="/admin/categories">Управление</NavLink>
+              </>
+            )}
           </nav>
+          <div className="site-actions">
+            {user ? (
+              <NavLink to="/my-resources" end className="site-profile">Профиль</NavLink>
+            ) : session.state === 'ready' ? (
+              <>
+                <NavLink to="/login" className="site-profile">Войти</NavLink>
+                <Link className={styles.primary} to="/register">Регистрация</Link>
+              </>
+            ) : session.state === 'error' ? (
+              <Link className="site-profile" to="/my-resources">Профиль</Link>
+            ) : null}
+          </div>
         </div>
       </header>
       <Outlet />
@@ -80,7 +93,7 @@ export function RequireSession({ role }: { role?: User['role'] }) {
   if (role && session.user.role !== role) return (
     <main className={styles.page}>
       <h1>Доступ ограничен</h1>
-      <Link to="/my-resources">Вернуться в профиль</Link>
+      <BackNavigation fallback="/my-resources" />
     </main>
   )
   return <Outlet />

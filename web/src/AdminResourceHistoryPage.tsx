@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import { Link, useParams } from 'react-router'
 import { message } from './api'
 import { useLoad } from './useLoad'
@@ -27,7 +28,7 @@ export default function AdminResourceHistoryPage() {
   const resource = useLoad<Resource>(`/resources/${resourceID}`)
 
   return <main className={styles.page}>
-    <Link to="/admin/statistics">← Статистика</Link>
+    <BackNavigation fallback="/admin/statistics" />
     <h1>История модерации</h1>
     {resource.state === 'ready' && <p><Link to={`/moderation/${resourceID}`}>{resource.data.title}</Link></p>}
     {result.state === 'loading' && <p role="status">Загружаем историю…</p>}

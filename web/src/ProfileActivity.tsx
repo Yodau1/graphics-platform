@@ -25,7 +25,6 @@ export function Favorites() {
   }
 
   return <section className="stack">
-    <h2>Избранное</h2>
     {error && <p role="alert">{error}</p>}
     {favorites.state === 'loading' && <p role="status">Загружаем избранное…</p>}
     {favorites.state === 'error' && <p role="alert">{message(favorites.error, 'Не удалось загрузить избранное')}</p>}
@@ -58,7 +57,6 @@ type Download = {
 export function Downloads() {
   const history = useLoad<Download[]>('/users/me/downloads')
   return <section className="stack">
-    <h2>История скачиваний</h2>
     {history.state === 'loading' && <p role="status">Загружаем историю…</p>}
     {history.state === 'error' && <p role="alert">{message(history.error, 'Не удалось загрузить историю')}</p>}
     {history.state === 'ready' && (history.data.length === 0

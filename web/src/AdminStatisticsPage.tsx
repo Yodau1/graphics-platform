@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import type { SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { AdminNavigation } from './AdminCategoriesPage'
@@ -14,6 +15,7 @@ export default function AdminStatisticsPage() {
   }
 
   return <main className={styles.page}>
+    <BackNavigation fallback="/my-resources" />
     <h1>Статистика</h1>
     <AdminNavigation />
     <div className="stack">

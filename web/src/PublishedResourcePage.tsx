@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import { lazy, Suspense, useState} from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError, message, request } from './api'
@@ -32,9 +33,12 @@ export default function PublishedResourcePage() {
   const catalogURL = typeof query === 'string' && query ? `/?${query}` : '/'
 
   return (
-    <main className={styles.page}>
-      <Link to={catalogURL}>← В каталог</Link>
-      <h1>{resource?.title ?? 'Карточка ресурса'}</h1>
+    <main className={`${styles.page} published-page`}>
+      <BackNavigation fallback={catalogURL} />
+      <div className="published-heading">
+        {resource && <span className={styles.status}>{resource.category_name}</span>}
+        <h1>{resource?.title ?? 'Карточка ресурса'}</h1>
+      </div>
       {result.state === 'loading' && <p role="status">Загружаем карточку…</p>}
       {result.state === 'error' && <p role="alert">
         {result.error instanceof ApiError && result.error.status === 404
