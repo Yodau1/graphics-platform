@@ -174,6 +174,11 @@ type ResourcesService interface {
 		user domain.User,
 		resourceID uuid.UUID,
 	) (*int16, error)
+	RestoreResource(
+		ctx context.Context,
+		user domain.User,
+		id uuid.UUID,
+	) error
 }
 
 type SessionAuthenticator interface {
@@ -382,6 +387,12 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodGet,
 			Path:       "/catalog/resources/{id}/rating",
 			Handler:    h.GetResourceRating,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodPost,
+			Path:       "/resources/{id}/restore",
+			Handler:    h.RestoreResource,
 			Middleware: auth,
 		},
 	}
