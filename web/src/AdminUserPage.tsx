@@ -43,6 +43,7 @@ function UserAccount({ user, path, listURL, onStatusChanged }: {
 }) {
   const navigate = useNavigate()
   const { session, setUser } = useSession()
+  const isOwnAccount = session.state === 'ready' && session.user?.id === user.id
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -83,9 +84,17 @@ function UserAccount({ user, path, listURL, onStatusChanged }: {
       </dl>
       {error && <p role="alert">{error}</p>}
       <div className={styles.accountActions}>
-        <button className={styles.secondary} disabled={busy} onClick={() => void changeAccount('status')}>
-          {user.is_active ? 'Заблокировать' : 'Разблокировать'}
-        </button>
+        {!isOwnAccount && (
+          <button
+            type="button"
+            className={styles.secondary}
+            disabled={busy}
+            onClick={() => void changeAccount('status')}
+          >
+            {user.is_active ? 'Заблокировать' : 'Разблокировать'}
+          </button>
+        )}
+      
         <button className={styles.danger} disabled={busy} onClick={() => void changeAccount('delete')}>
           Удалить учётную запись
         </button>

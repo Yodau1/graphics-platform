@@ -58,6 +58,7 @@ type UsersService interface {
 	) ([]domain.User, error)
 	PatchUserStatus(
 		ctx context.Context,
+		adminID uuid.UUID,
 		id uuid.UUID,
 		isActive bool,
 	) (domain.User, error)
