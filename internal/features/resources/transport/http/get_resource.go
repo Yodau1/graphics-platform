@@ -10,7 +10,7 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
-type GetResourceResponse ResourceWithTagsDTOResponse
+type GetResourceResponse ResourceDetailsDTOResponse
 
 func (h *ResourcesHTTPHandler) GetResource(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -35,6 +35,9 @@ func (h *ResourcesHTTPHandler) GetResource(rw http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	response := GetResourceResponse(resourceWithTagsDTOFromDomain(resource))
+	response := GetResourceResponse{
+		ResourceWithTagsDTOResponse: resourceWithTagsDTOFromDomain(resource),
+		PublishedVersion:            resource.PublishedVersion,
+	}
 	responseHandler.JSONResponse(response, http.StatusOK)
 }

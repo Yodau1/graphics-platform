@@ -24,9 +24,13 @@ func (r *ResourcesRepository) HideResource(
 	query := `
 		WITH hidden_resource AS (
 			UPDATE graphics.resources
-			SET status = 'hidden',
-				updated_at = CURRENT_TIMESTAMP
-			WHERE id = $1 AND version = $3 AND status = 'published'
+			SET status = CASE
+			        WHEN status = 'published' THEN 'hidden'
+			        ELSE status
+			    END,
+			    published_version = NULL,
+			    updated_at = CURRENT_TIMESTAMP
+			WHERE id = $1 AND published_version = $3
 			RETURNING id, version, author_id, category_id, title, description, status, created_at, updated_at
 		),
 		saved_event AS (

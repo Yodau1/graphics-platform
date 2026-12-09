@@ -20,24 +20,28 @@ func (r *ResourcesRepository) GetResource(
 	defer cancel()
 
 	query := `
-	SELECT r.id, r.version, r.author_id, r.category_id, r.title,
-	       r.description, r.status, r.created_at, r.updated_at,
-	       ARRAY(
-	           SELECT rt.tag_id
-	           FROM graphics.resource_tags AS rt
-	           WHERE rt.resource_id = r.id
-	           ORDER BY rt.tag_id
-	       )
-	FROM graphics.resources AS r
-	WHERE r.id = $1;
-`
+			SELECT r.id, r.version, r.author_id, r.category_id, r.title,
+		       r.description, r.status, r.created_at, r.updated_at,
+		       ARRAY(
+		           SELECT rt.tag_id
+		           FROM graphics.resource_tags AS rt
+		           WHERE rt.resource_id = r.id
+		           ORDER BY rt.tag_id
+		       ),
+		       r.published_version
+		FROM graphics.resources AS r
+		WHERE r.id = $1;
+	`
 
 	row := r.pool.QueryRow(ctx, query, id)
 
-	var model ResourceModel
-	var tagIDs []uuid.UUID
+	var (
+		model            ResourceModel
+		tagIDs           []uuid.UUID
+		publishedVersion *int64
+	)
 
-	if err := model.Scan(row, &tagIDs); err != nil {
+	if err := model.Scan(row, &tagIDs, &publishedVersion); err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.Resource{}, fmt.Errorf("resource with id='%s': %w", id, core_errors.ErrNotFound)
 		}
@@ -47,6 +51,7 @@ func (r *ResourcesRepository) GetResource(
 
 	resource := modelToDomain(model)
 	resource.TagIDs = tagIDs
+	resource.PublishedVersion = publishedVersion
 
 	return resource, nil
 }

@@ -82,9 +82,15 @@ func (s *ResourcesService) ReplaceResourceFile(
 		return domain.ResourceFile{}, fmt.Errorf("replace resource file in repository: %w", err)
 	}
 
-	// БД уже ссылается на новый ключ. Удаляем старое содержимое с диска.
-	if err := s.fileStorage.DeleteFile(oldFile.StorageKey); err != nil {
-		log.Printf("delete old content for resource file %s: %v", fileID, err)
+	// Старый ключ может всё ещё использоваться одобренной редакцией
+	referenced, err := s.resourcesRepository.IsResourceFileInPublication(ctx, oldFile.StorageKey)
+	if err != nil {
+		// Если проверка не удалась, безопаснее сохранить прежний файл
+		log.Printf("check publication references for resource file %s: %v", oldFile.ID, err)
+	} else if !referenced {
+		if err := s.fileStorage.DeleteFile(oldFile.StorageKey); err != nil {
+			log.Printf("delete old content for resource file %s: %v", oldFile.ID, err)
+		}
 	}
 
 	newFile.ID = oldFile.ID

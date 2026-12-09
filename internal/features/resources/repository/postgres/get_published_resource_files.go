@@ -13,23 +13,20 @@ import (
 func (r *ResourcesRepository) GetPublishedResourceFiles(
 	ctx context.Context,
 	resourceID uuid.UUID,
+	version int64,
 ) ([]domain.ResourceFile, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
 	query := `
-		SELECT f.id, f.resource_id, f.kind, f.original_name,
+		SELECT f.file_id, f.resource_id, f.kind, f.original_name,
 		       f.format, f.size_bytes, f.created_at
-		FROM graphics.resource_files AS f
-		JOIN graphics.resources AS r ON r.id = f.resource_id
-		JOIN graphics.users AS u ON u.id = r.author_id AND u.is_active
-		WHERE r.id = $1
-		  AND r.status = 'published'
-		  AND f.retired_at IS NULL
-		ORDER BY f.created_at ASC, f.id ASC;
+		FROM graphics.resource_publication_files AS f
+		WHERE f.resource_id = $1 AND f.version = $2
+		ORDER BY f.created_at ASC, f.file_id ASC;
 	`
 
-	rows, err := r.pool.Query(ctx, query, resourceID)
+	rows, err := r.pool.Query(ctx, query, resourceID, version)
 	if err != nil {
 		return nil, fmt.Errorf("query published resource files: %w", err)
 	}

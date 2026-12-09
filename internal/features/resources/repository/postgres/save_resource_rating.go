@@ -24,7 +24,7 @@ func (r *ResourcesRepository) SaveResourceRating(
 		SELECT id, $2, $3
 		FROM graphics.resources AS r
 		WHERE r.id = $1
-		  AND r.status = 'published'
+		  AND r.published_version IS NOT NULL
 		  AND EXISTS (
 		      SELECT 1
 		      FROM graphics.users AS u

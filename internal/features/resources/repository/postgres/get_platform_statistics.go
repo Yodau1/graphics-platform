@@ -16,7 +16,7 @@ func (r *ResourcesRepository) GetPlatformStatistics(
 	query := `
 		SELECT
 			COUNT(*),
-			COUNT(*) FILTER (WHERE r.status = 'published'),
+			COUNT(*) FILTER (WHERE r.published_version IS NOT NULL),
 			(SELECT COUNT(*) FROM graphics.resource_views),
 			(SELECT COUNT(*) FROM graphics.downloads),
 			(SELECT COUNT(*) FROM graphics.favorites)

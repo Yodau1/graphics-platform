@@ -159,6 +159,11 @@ type ResourceWithTagsDTOResponse struct {
 	TagIDs []uuid.UUID `json:"tag_ids"`
 }
 
+type ResourceDetailsDTOResponse struct {
+	ResourceWithTagsDTOResponse
+	PublishedVersion *int64 `json:"published_version"`
+}
+
 func resourceWithTagsDTOFromDomain(resource domain.Resource) ResourceWithTagsDTOResponse {
 	return ResourceWithTagsDTOResponse{
 		ResourceDTOResponse: resourceDTOFromDomain(resource),
