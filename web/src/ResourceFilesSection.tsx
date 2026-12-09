@@ -16,15 +16,17 @@ const fileLimits: Record<FileKind, number> = {
   preview_3d: 1,
 }
 
-export default function ResourceFilesSection({ resource, canEdit, onChanged }: {
+export default function ResourceFilesSection({ resource, canEdit, canPreviewOriginal, onChanged }: {
   resource: Resource
   canEdit: boolean
+  canPreviewOriginal: boolean
   onChanged: () => void
 }) {
   const base = `/resources/${encodeURIComponent(resource.id)}`
   const result = useLoad<ResourceFile[]>(`${base}/files`, resource.version)
   const [kind, setKind] = useState<FileKind>('original')
   const [replacing, setReplacing] = useState<string | null>(null)
+  const [previewingOriginalID, setPreviewingOriginalID] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -72,16 +74,45 @@ export default function ResourceFilesSection({ resource, canEdit, onChanged }: {
         {result.data.map((file) => {
           // При замене ID сохраняется, а версия карточки меняется. URL превью тоже обновится.
           const preview = `/api/v1${base}/previews/${encodeURIComponent(file.id)}?v=${resource.version}`
+          const showOriginal = canPreviewOriginal
+            && file.kind === 'original'
+            && previewingOriginalID === file.id
+          const showImage = file.kind === 'image'
+            || (showOriginal && (file.format === 'png' || file.format === 'jpeg'))
+          const showModel = file.kind === 'preview_3d'
+            || (showOriginal && file.format === 'glb')
           return (
             <li className={styles.panel} key={file.id}>
               <h3>{kinds[file.kind].label}</h3>
               <p>{file.original_name} · {file.format.toUpperCase()} · {Math.ceil(file.size_bytes / 1024)} КиБ</p>
-              {file.kind === 'image' && <img className={styles.publicCover} src={preview} alt={file.original_name} />}
-              {file.kind === 'preview_3d' && <Suspense fallback={<p role="status">Подключаем 3D-просмотр…</p>}>
-                <ModelPreview src={preview} alt={file.original_name} />
-              </Suspense>}
-              
-              {file.kind === 'original' && ( <a className={styles.secondary}href={`/api/v1${base}/files/${encodeURIComponent(file.id)}/download`}>Скачать оригинал</a>)}
+              {file.kind === 'original' && (
+                <div className={styles.accountActions}>
+                  {canPreviewOriginal && (
+                    <button
+                      type="button"
+                      className={styles.secondary}
+                      aria-expanded={showOriginal}
+                      onClick={() => setPreviewingOriginalID(showOriginal ? null : file.id)}
+                    >
+                      {showOriginal ? 'Закрыть просмотр' : 'Открыть оригинал'}
+                    </button>
+                  )}
+                  <a
+                    className={styles.secondary}
+                    href={`/api/v1${base}/files/${encodeURIComponent(file.id)}/download`}
+                  >
+                    Скачать оригинал
+                  </a>
+                </div>
+              )}
+              {showImage && (
+                <img className={styles.publicCover} src={preview} alt={file.original_name} />
+              )}
+              {showModel && (
+                <Suspense fallback={<p role="status">Подключаем 3D-просмотр…</p>}>
+                  <ModelPreview src={preview} alt={file.original_name} />
+                </Suspense>
+              )}
               {canEdit && <div className={styles.accountActions}>
                 <button className={styles.secondary} type="button" disabled={busy}
                   onClick={() => setReplacing(replacing === file.id ? null : file.id)}>

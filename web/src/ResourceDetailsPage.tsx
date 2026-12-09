@@ -81,7 +81,13 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
         </div>}
 
         {section === 'files' && (
-          <ResourceFilesSection key={resource.id} resource={resource} canEdit={canEdit} onChanged={reload} />
+          <ResourceFilesSection
+            key={resource.id}
+            resource={resource}
+            canEdit={canEdit}
+            canPreviewOriginal={user?.role === 'admin'}
+            onChanged={reload}
+          />
         )}
 
         {section === 'edit' && (readOnly
