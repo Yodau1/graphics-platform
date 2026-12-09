@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import { useState, type SubmitEvent } from 'react'
 import { json, message, request } from './api'
 import { useLoad } from './useLoad'
@@ -52,6 +53,7 @@ export default function AdminTagsPage() {
   }
 
   return <main className={styles.page}>
+    <BackNavigation fallback="/my-resources" />
     <h1>Теги</h1>
     <AdminNavigation />
     {error && <p className={styles.panel} role="alert">{error}</p>}

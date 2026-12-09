@@ -1,17 +1,19 @@
 .page {
-  width: min(100% - 2rem, 64rem);
+  width: min(100% - 3rem, var(--page-width));
   margin-inline: auto;
   padding-block: clamp(1.5rem, 5vw, 3rem);
 }
 
 /* Вход и регистрация используют более узкую колонку. */
 .compact {
-  max-width: 30rem;
+  max-width: 29rem;
+  margin-block: clamp(1rem, 4vw, 3.5rem);
 }
 
 .page h1 {
   margin: 0.75rem 0 1.25rem;
-  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-size: clamp(2rem, 4vw, 3.05rem);
+  letter-spacing: -0.055em;
   line-height: 1.15;
 }
 
@@ -19,9 +21,9 @@
 .form,
 .list li {
   padding: 1.25rem;
-  background: #fff;
-  border: 1px solid #dce3ef;
-  border-radius: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
 }
 
 .form,
@@ -42,9 +44,9 @@
 .form textarea {
   width: 100%;
   padding: 0.65rem 0.75rem;
-  border: 1px solid #a5b3c9;
-  border-radius: 0.5rem;
-  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.6rem;
+  background: var(--input);
   color: inherit;
   font-weight: 400;
 }
@@ -62,15 +64,16 @@
   padding: 0.6rem 1rem;
   border: 0;
   border-radius: 0.5rem;
-  background: #194caa;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
 
 .primary:hover {
-  background: #143d88;
+  background: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .primary:disabled {
@@ -79,7 +82,7 @@
 }
 
 .message {
-  color: #4b5b73;
+  color: var(--muted);
 }
 
 .form p {
@@ -123,10 +126,12 @@
 }
 
 .status {
-  padding: 0.2rem 0.65rem;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.18rem 0.6rem;
   border-radius: 999px;
-  background: #e6edf7;
-  color: #20467c;
+  background: var(--lift);
+  color: var(--accent);
   font-size: 0.875rem;
 }
 
@@ -147,16 +152,17 @@
 
 .secondary {
   padding: 0.6rem 1rem;
-  border: 1px solid #a5b3c9;
+  border: 1px solid var(--border-strong);
   border-radius: 0.5rem;
-  background: #fff;
-  color: #1a263b;
+  background: var(--surface);
+  color: var(--text);
   font-weight: 600;
   cursor: pointer;
 }
 
 .secondary:hover {
-  background: #e6edf7;
+  background: var(--lift);
+  color: var(--text);
 }
 
 .secondary:disabled {
@@ -221,9 +227,9 @@
 .form select {
   width: 100%;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #a5b3c9;
-  border-radius: 0.5rem;
-  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.6rem;
+  background: var(--input);
   color: inherit;
   font: inherit;
   font-weight: 400;
@@ -234,7 +240,7 @@
   width: 100%;
   height: clamp(15rem, 45vw, 24rem);
   border-radius: 0.5rem;
-  background: #f3f6fb;
+  background: var(--input);
 }
 
 .publicCover {
@@ -258,16 +264,17 @@
 
 .danger {
   padding: 0.6rem 1rem;
-  border: 1px solid #efcaca;
+  border: 1px solid #e4b7b7;
   border-radius: 0.5rem;
-  background: #fff5f5;
-  color: #8c2727;
+  background: var(--danger-bg);
+  color: var(--danger);
   font-weight: 600;
   cursor: pointer;
 }
 
 .danger:hover {
-  background: #ffe8e8;
+  background: #f9dadc;
+  color: var(--danger);
 }
 
 .danger:disabled {
@@ -284,4 +291,12 @@
 
 .form input[type='file'] {
   min-width: 0;
+}
+
+@media (max-width: 52rem) {
+  .page { width: calc(100% - 2rem); }
+}
+
+@media (max-width: 34rem) {
+  .page { width: calc(100% - 1.5rem); }
 }

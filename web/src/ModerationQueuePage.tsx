@@ -1,10 +1,12 @@
+import BackNavigation from './BackNavigation'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import type { Resource } from './resourceTypes'
 import styles from './AccountPages.module.css'
 
 export default function ModerationQueuePage() {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [resources, setResources] = useState<Resource[] | null>(null)
   const [error, setError] = useState('')
 
@@ -42,8 +44,13 @@ export default function ModerationQueuePage() {
 
   return (
     <main className={styles.page}>
-      <Link to="/">← В каталог</Link>
+      <BackNavigation fallback="/my-resources" />
       <h1>Очередь модерации</h1>
+      {(state?.decision === 'approved' || state?.decision === 'rejected') && (
+        <p className="success-message" role="status">
+          {state.decision === 'approved' ? 'Карточка одобрена.' : 'Карточка отклонена.'}
+        </p>
+      )}
       <p>Чтобы снять карточку с публикации, откройте её в <Link to="/">каталоге</Link>.</p>
 
       {error && <p className={styles.panel} role="alert">{error}</p>}

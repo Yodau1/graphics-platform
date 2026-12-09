@@ -1,5 +1,6 @@
+import BackNavigation from './BackNavigation'
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError, json, message, request } from './api'
 import { roleLabels, type User } from './resourceTypes'
 import { useSession } from './session'
@@ -19,7 +20,7 @@ export default function AdminUserPage() {
 
   return (
     <main className={styles.page}>
-      <Link to={listURL}>← Пользователи</Link>
+      <BackNavigation fallback={listURL} />
       <h1>{result.state === 'ready' ? result.data.name : 'Учётная запись'}</h1>
       {result.state === 'loading' && <p role="status">Загружаем учётную запись…</p>}
       {result.state === 'error' && <p className={styles.panel} role="alert">

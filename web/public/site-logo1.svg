@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .stroke-main { stroke: #121921; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+      .fill-white { fill: #ffffff; }
+      .fill-light-grey { fill: #f0f4f8; }
+      .fill-shadow { fill: #d4dae3; }
+      .fill-extrusion { fill: #d1d8df; stroke: #121921; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  
+  <rect width="512" height="512" class="bg" />
+
+  <g transform="translate(10, 0)">
+    
+    <path d="M 180,120 
+             C 180,120 360,120 360,120 
+             C 395,120 425,150 425,185 
+             L 425,325 
+             C 425,360 395,390 360,390 
+             L 215,390 
+             C 180,390 150,360 150,325 
+             L 150,315 
+             C 150,355 178,380 215,380 
+             L 360,380 
+             C 395,380 420,355 420,320 
+             L 420,175 
+             C 420,140 395,120 360,120 Z" class="fill-extrusion" />
+
+    
+    <rect x="110" y="100" width="290" height="290" rx="58" ry="58" class="stroke-main fill-white" />
+
+    
+    <g>
+      <polygon points="255,338 317,307 255,276 193,307" class="stroke-main fill-white" />
+      <polygon points="255,338 317,307 317,317 255,348" class="stroke-main fill-shadow" />
+      <polygon points="193,307 255,338 255,348 193,317" class="stroke-main fill-shadow" />
+    </g>
+
+    
+    <g>
+      <polygon points="255,311 317,280 255,249 193,280" class="stroke-main fill-white" />
+      <polygon points="255,311 317,280 317,290 255,321" class="stroke-main fill-shadow" />
+      <polygon points="193,280 255,311 255,321 193,290" class="stroke-main fill-shadow" />
+    </g>
+
+    
+    <g>
+      <polygon points="255,284 317,253 255,222 193,253" class="stroke-main fill-white" />
+      <polygon points="255,284 317,253 317,263 255,294" class="stroke-main fill-shadow" />
+      <polygon points="193,253 255,284 255,294 193,263" class="stroke-main fill-shadow" />
+    </g>
+
+    
+    <g>
+      <polygon points="236,134 274,134 274,152 236,152" class="stroke-main fill-light-grey" />
+      <polygon points="236,152 274,152 274,163 236,163" class="stroke-main fill-white" />
+      
+      
+      <path d="M 236,163 L 222,192 L 238,245 L 255,268 L 255,163 Z" class="stroke-main fill-white" />
+      
+      <path d="M 255,163 L 255,268 L 272,245 L 288,192 L 274,163 Z" class="stroke-main fill-light-grey" />
+      
+      
+      <circle cx="255" cy="208" r="7" class="stroke-main fill-white" />
+      <line x1="255" y1="215" x2="255" y2="268" class="stroke-main" />
+    </g>
+  </g>
+</svg>

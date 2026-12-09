@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <style>
+      .stroke-main { stroke: #121921; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+      .fill-white { fill: #ffffff; }
+      .fill-shadow { fill: #d4dae3; }
+      .fill-light { fill: #eef2f6; }
+    </style>
+  </defs>
+
+  <rect width="512" height="512" fill="#ffffff" />
+
+  
+  <rect x="122" y="112" width="290" height="290" rx="58" class="stroke-main fill-shadow" />
+  
+  <rect x="106" y="96" width="290" height="290" rx="58" class="stroke-main fill-white" />
+
+  
+  <path d="M 166,186 C 166,174 175,165 187,165 L 228,165 L 246,183 L 315,183 C 327,183 336,192 336,204 L 336,296 C 336,308 327,317 315,317 L 187,317 C 175,317 166,308 166,296 Z" class="stroke-main fill-shadow" />
+
+  
+  <rect x="184" y="144" width="64" height="64" rx="10" transform="rotate(-8 184 144)" class="stroke-main fill-white" />
+  <circle cx="212" cy="172" r="12" class="stroke-main fill-light" />
+
+  <rect x="242" y="140" width="64" height="64" rx="10" transform="rotate(7 242 140)" class="stroke-main fill-light" />
+  <polygon points="272,156 286,180 258,180" class="stroke-main fill-white" />
+
+  
+  <rect x="166" y="198" width="170" height="119" rx="18" class="stroke-main fill-white" />
+
+  
+  <line x1="251" y1="224" x2="251" y2="274" class="stroke-main" />
+  <polyline points="231,256 251,276 271,256" fill="none" class="stroke-main" />
+  <line x1="227" y1="292" x2="275" y2="292" class="stroke-main" />
+</svg>

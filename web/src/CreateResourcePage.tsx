@@ -1,5 +1,6 @@
+import BackNavigation from './BackNavigation'
 import { useEffect, useState, type SubmitEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import TagPicker from './TagPicker'
 import type { Resource } from './resourceTypes'
 import styles from './CreateResourcePage.module.css'
@@ -82,8 +83,9 @@ export default function CreateResourcePage() {
 
   return (
     <main className={styles.page}>
-      <Link to="/my-resources">← Профиль</Link>
+      <BackNavigation fallback="/my-resources/list" />
       <h1>Новая карточка</h1>
+      <p className="page-intro">Сначала сохраните черновик. Затем добавьте файлы и отправьте карточку на модерацию.</p>
 
       <form className={styles.form} onSubmit={createResource}>
         <label>

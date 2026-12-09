@@ -1,5 +1,6 @@
+import BackNavigation from './BackNavigation'
 import { useState, type SubmitEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { ApiError, json, message, request } from './api'
 import type { Category } from './resourceTypes'
 import { useLoad } from './useLoad'
@@ -14,7 +15,7 @@ export default function AdminCategoryEditPage() {
 
   return (
     <main className={styles.page}>
-      <Link to="/admin/categories">← Категории</Link>
+      <BackNavigation fallback="/admin/categories" />
       <h1>Редактирование категории</h1>
       {result.state === 'loading' && <p role="status">Загружаем категорию…</p>}
       {result.state === 'error' && <p className={styles.panel} role="alert">

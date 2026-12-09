@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import styles from './AccountPages.module.css'
@@ -46,7 +47,7 @@ export default function RegisterPage() {
 
   return (
     <main className={`${styles.page} ${styles.compact}`}>
-      <Link to="/">← В каталог</Link>
+      <BackNavigation />
       <h1>Регистрация</h1>
 
       <form className={styles.form} onSubmit={register}>

@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { Resource } from './resourceTypes'
@@ -69,7 +70,7 @@ export default function ResourceArchivePage() {
 
   return (
     <main className={styles.page}>
-      <Link to="/my-resources">← Профиль</Link>
+      <BackNavigation fallback="/my-resources" />
       <h1>Архив карточек</h1>
       {restoreError && <p role="alert">{restoreError}</p>}
       {restoredID && (

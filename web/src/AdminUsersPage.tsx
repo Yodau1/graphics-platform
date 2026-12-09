@@ -1,3 +1,4 @@
+import BackNavigation from './BackNavigation'
 import { Link, useSearchParams } from 'react-router'
 import { message } from './api'
 import { useLoad } from './useLoad'
@@ -21,6 +22,7 @@ export default function AdminUsersPage() {
 
   return (
     <main className={styles.page}>
+      <BackNavigation fallback="/my-resources" />
       <h1>Пользователи</h1>
       <AdminNavigation />
       {result.state === 'loading' && <p role="status">Загружаем пользователей…</p>}

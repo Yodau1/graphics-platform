@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import BackNavigation from './BackNavigation'
 import { Link, NavLink, useNavigate, useParams } from 'react-router'
 import { ApiError, message, request } from './api'
 import { useLoad } from './useLoad'
@@ -26,6 +27,7 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
   const navigate = useNavigate()
   const { session } = useSession()
   const [revision, setRevision] = useState(0)
+  const [notice, setNotice] = useState<{ resourceID: string; text: string }>()
   const apiPath = `/resources/${encodeURIComponent(id)}`
   const result = useLoad<ResourceDetails>(apiPath, revision)
   const resource = result.state === 'ready' ? result.data : null
@@ -36,20 +38,20 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
   const canManage = isAuthor && resource?.status !== 'archived'
   const readOnly = section === 'edit' && !canManage
 
-  function reload() {
+  function reload(text?: string) {
+    if (text) setNotice({ resourceID: id, text })
     setRevision((previous) => previous + 1)
   }
 
   return (
     <main className={styles.page}>
-      <Link to={moderation
+      <BackNavigation fallback={moderation
         ? '/moderation'
-        : section === 'review' && isAuthor
+        : section === 'review' && user?.role === 'author'
           ? '/my-resources/moderation'
-          : isAuthor && resource?.status !== 'archived' ? '/my-resources/list' : '/my-resources/archive'}>
-        {moderation ? '← Очередь модерации' : section === 'review' && isAuthor ? '← Модерация моих карточек' : '← Список карточек'}
-      </Link>
+          : user?.role === 'author' && resource?.status !== 'archived' ? '/my-resources/list' : '/my-resources/archive'} />
       <h1>{resource?.title ?? 'Карточка ресурса'}</h1>
+      {notice?.resourceID === id && <p className="success-message" role="status">{notice.text}</p>}
 
       {result.state === 'loading' && <p role="status">Загрузка…</p>}
       {result.state === 'error' && <p className={styles.panel} role="alert">
@@ -96,9 +98,9 @@ export default function ResourceDetailsPage({ section, moderation = false }: {
 
         {section === 'edit' && (readOnly
           ? <p className={styles.panel}>Карточка доступна для просмотра.</p>
-          : <ResourceAuthorActions key={resource.id} resource={resource} onUpdated={reload}>
+          : <ResourceAuthorActions key={resource.id} resource={resource} onUpdated={() => reload('Карточка сохранена.')}>
               {resource.status === 'draft' && <SubmitResource resourcePath={apiPath} base={base}
-                onSubmitted={() => navigate('/my-resources/moderation', { replace: true })} />}
+                onSubmitted={() => navigate('/my-resources/moderation', { replace: true, state: { submitted: true } })} />}
             </ResourceAuthorActions>)}
 
         {section === 'review' && (moderation
@@ -167,7 +169,7 @@ const canSubmit = files.state === 'ready'
   return (
     <section className={styles.panel}>
       <h2>Отправка на проверку</h2>
-      {canSubmit && <p>Сохраните изменения перед отправкой карточки.</p>}
+      {canSubmit && <p>Все необходимые файлы загружены. Сохраните изменения и отправьте карточку.</p>}
       {files.state === 'loading' && <p role="status">Проверяем файлы карточки…</p>}
       {files.state === 'error' && (
         <p role="alert">{message(files.error, 'Не удалось проверить файлы карточки.')}</p>

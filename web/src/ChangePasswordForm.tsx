@@ -53,34 +53,30 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <section className={styles.panel}>
-      <h2>Смена пароля</h2>
+    <form className={`${styles.form} password-form`} aria-label="Смена пароля" onSubmit={changePassword}>
+      <label>
+        Текущий пароль
+        <input name="current_password" type="password" autoComplete="current-password" required />
+      </label>
 
-      <form className={styles.form} onSubmit={changePassword}>
-        <label>
-          Текущий пароль
-          <input name="current_password" type="password" autoComplete="current-password" required />
-        </label>
+      <label>
+        Новый пароль
+        <input name="new_password" type="password" autoComplete="new-password" required />
+      </label>
 
-        <label>
-          Новый пароль
-          <input name="new_password" type="password" autoComplete="new-password" required />
-        </label>
+      <p className={styles.message}>Минимум 8 символов.</p>
 
-        <p className={styles.message}>Минимум 8 символов.</p>
+      <label>
+        Повторите новый пароль
+        <input name="confirm_password" type="password" autoComplete="new-password" required />
+      </label>
 
-        <label>
-          Повторите новый пароль
-          <input name="confirm_password" type="password" autoComplete="new-password" required />
-        </label>
+      {error && <p role="alert">{error}</p>}
+      {success && <p role="status">Пароль изменён.</p>}
 
-        {error && <p role="alert">{error}</p>}
-        {success && <p role="status">Пароль изменён.</p>}
-
-        <button className={styles.primary} type="submit" disabled={pending}>
-          {pending ? 'Сохраняем…' : 'Изменить пароль'}
-        </button>
-      </form>
-    </section>
+      <button className={styles.primary} type="submit" disabled={pending}>
+        {pending ? 'Сохраняем…' : 'Изменить пароль'}
+      </button>
+    </form>
   )
 }
