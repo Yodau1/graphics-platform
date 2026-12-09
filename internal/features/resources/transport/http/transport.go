@@ -169,6 +169,11 @@ type ResourcesService interface {
 		ctx context.Context,
 		resourceID uuid.UUID,
 	) ([]domain.ResourceHistory, error)
+	GetResourceRating(
+		ctx context.Context,
+		user domain.User,
+		resourceID uuid.UUID,
+	) (*int16, error)
 }
 
 type SessionAuthenticator interface {
@@ -371,6 +376,12 @@ func (h *ResourcesHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodGet,
 			Path:       "/resources/{id}/files/{fileId}/download",
 			Handler:    h.DownloadPrivateOriginal,
+			Middleware: auth,
+		},
+		{
+			Method:     http.MethodGet,
+			Path:       "/catalog/resources/{id}/rating",
+			Handler:    h.GetResourceRating,
 			Middleware: auth,
 		},
 	}

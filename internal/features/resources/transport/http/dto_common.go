@@ -313,3 +313,7 @@ func favoriteResourceDTOsFromDomains(resources []domain.FavoriteResource) []Favo
 
 	return result
 }
+
+type CurrentResourceRatingDTOResponse struct {
+	Score *int16 `json:"score"`
+}

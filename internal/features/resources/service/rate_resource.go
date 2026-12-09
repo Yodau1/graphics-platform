@@ -21,6 +21,15 @@ func (s *ResourcesService) RateResource(
 		return fmt.Errorf("score must be between 1 and 5: %w", core_errors.ErrInvalidArgument)
 	}
 
+	resource, err := s.resourcesRepository.GetResource(ctx, resourceID)
+	if err != nil {
+		return fmt.Errorf("get resource for rating: %w", err)
+	}
+
+	if resource.AuthorID == user.ID {
+		return fmt.Errorf("cannot rate your own resource: %w", core_errors.ErrForbidden)
+	}
+
 	if err := s.resourcesRepository.SaveResourceRating(ctx, user.ID, resourceID, score); err != nil {
 		return fmt.Errorf("save resource rating in repository: %w", err)
 	}

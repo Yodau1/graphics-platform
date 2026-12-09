@@ -292,3 +292,11 @@ func favoriteResourceModelToDomain(model favoriteResourceModel) domain.FavoriteR
 		Available: model.Available,
 	}
 }
+
+type resourceRatingModel struct {
+	Score *int16
+}
+
+func (m *resourceRatingModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(&m.Score)
+}
