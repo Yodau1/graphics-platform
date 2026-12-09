@@ -43,7 +43,7 @@ func (s *ResourcesService) UploadResourceFile(
 		return domain.ResourceFile{}, err
 	}
 
-	originalName, format, err := validateResourceFile(kind, originalName, data)
+	originalName, format, err := validateResourceFile(ctx, kind, originalName, data)
 	if err != nil {
 		return domain.ResourceFile{}, err
 	}

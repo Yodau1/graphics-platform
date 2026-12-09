@@ -45,7 +45,7 @@ func (s *ResourcesService) ReplaceResourceFile(
 	}
 
 	// Проверяем новое содержимое по назначению уже прикреплённого файла
-	originalName, format, err := validateResourceFile(oldFile.Kind, originalName, data)
+	originalName, format, err := validateResourceFile(ctx, oldFile.Kind, originalName, data)
 	if err != nil {
 		return domain.ResourceFile{}, err
 	}
