@@ -31,7 +31,11 @@ func (r *ResourcesRepository) ReviewResource(
 			        WHEN 'approved' THEN 'published'
 			        WHEN 'rejected' THEN 'rejected'
 			    END,
-			    updated_at = CURRENT_TIMESTAMP
+			    updated_at = CURRENT_TIMESTAMP,
+					published_at = CASE
+					    WHEN $4::text = 'approved' THEN CURRENT_TIMESTAMP
+					    ELSE published_at
+					END
 			WHERE id = $1 AND version = $3 AND status = 'pending'
 			RETURNING id, version, author_id, category_id, title, description,
 			          status, created_at, updated_at

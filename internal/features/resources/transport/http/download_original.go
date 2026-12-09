@@ -15,8 +15,16 @@ import (
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
 
-// DownloadOriginal отдаёт оригинал авторизованному пользователю
 func (h *ResourcesHTTPHandler) DownloadOriginal(w http.ResponseWriter, r *http.Request) {
+	h.downloadOriginal(w, r, true)
+}
+
+func (h *ResourcesHTTPHandler) DownloadPrivateOriginal(w http.ResponseWriter, r *http.Request) {
+	h.downloadOriginal(w, r, false)
+}
+
+// DownloadOriginal отдаёт оригинал авторизованному пользователю
+func (h *ResourcesHTTPHandler) downloadOriginal(w http.ResponseWriter, r *http.Request, publishedOnly bool) {
 	// В Go маршрут GET также совпадает с HEAD. HEAD запрашивает только
 	// заголовки, поэтому завершаем его до регистрации выдачи.
 	if r.Method != http.MethodGet {
@@ -48,7 +56,7 @@ func (h *ResourcesHTTPHandler) DownloadOriginal(w http.ResponseWriter, r *http.R
 	}
 
 	// Сервис проверяет доступность, открывает файл и записывает начало выдачи.
-	file, content, err := h.resourcesService.DownloadOriginal(ctx, user, resourceID, fileID)
+	file, content, err := h.resourcesService.DownloadOriginal(ctx, user, resourceID, fileID, publishedOnly)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to download original")
 		return

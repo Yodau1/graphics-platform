@@ -52,7 +52,7 @@ func (r *ResourcesRepository) GetPublishedResources(
 		        AND f.retired_at IS NULL
 		        AND f.format = $4
 		  ))
-		ORDER BY r.updated_at DESC NULLS LAST, r.id DESC
+		ORDER BY r.published_at DESC NULLS LAST, r.id DESC
 		LIMIT $5 OFFSET $6;
 `
 

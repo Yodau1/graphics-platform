@@ -61,6 +61,12 @@ type UsersService interface {
 		id uuid.UUID,
 		isActive bool,
 	) (domain.User, error)
+	ChangePassword(
+		ctx context.Context,
+		userID uuid.UUID,
+		currentPassword string,
+		newPassword string,
+	) error
 }
 
 func NewUsersHTTPHandler(
@@ -142,6 +148,12 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 			Method:     http.MethodGet,
 			Path:       "/users/me",
 			Handler:    h.GetMe,
+			Middleware: []core_http_middleware.Middleware{h.requireAuthenticated},
+		},
+		{
+			Method:     http.MethodPatch,
+			Path:       "/users/me/password",
+			Handler:    h.ChangePassword,
 			Middleware: []core_http_middleware.Middleware{h.requireAuthenticated},
 		},
 	}
