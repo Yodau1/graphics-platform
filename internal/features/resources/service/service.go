@@ -165,6 +165,10 @@ type ResourcesRepository interface {
 		userID uuid.UUID,
 		resourceID uuid.UUID,
 	) (*int16, error)
+	RestoreResource(
+		ctx context.Context,
+		resource domain.Resource,
+	) error
 }
 
 type ResourceFileStorage interface {
