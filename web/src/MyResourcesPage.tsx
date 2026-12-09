@@ -7,6 +7,7 @@ import { roleLabels, type Resource, type User } from './resourceTypes'
 import { Downloads, Favorites } from './ProfileActivity'
 import { resourceStatusLabel } from './resourceStatus'
 import styles from './AccountPages.module.css'
+import ChangePasswordForm from './ChangePasswordForm'
 
 type Section = 'profile' | 'favorites' | 'downloads' | 'resources' | 'moderation'
 
@@ -116,7 +117,7 @@ function Profile({ user, section }: { user: User; section: Section }) {
           </form>}
           {error && <p role="alert">{error}</p>}
         </section>
-
+        <ChangePasswordForm />
         {user.role === 'user' && <section className={styles.panel}>
           <h2>Публикация ресурсов</h2>
           <p>Авторы создают карточки, загружают файлы и отправляют работы на модерацию.</p>

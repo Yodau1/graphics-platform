@@ -65,6 +65,16 @@ type UsersRepository interface {
 		version int64,
 		isActive bool,
 	) (domain.User, error)
+	GetUserPasswordHash(
+		ctx context.Context,
+		id uuid.UUID,
+	) (string, int64, error)
+	UpdateUserPassword(
+		ctx context.Context,
+		id uuid.UUID,
+		version int64,
+		passwordHash string,
+	) error
 }
 
 // NewUsersService создаёт сервис пользователей с внедрённым репозиторием

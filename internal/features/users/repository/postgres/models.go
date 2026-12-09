@@ -46,6 +46,14 @@ type userCredentialsModel struct {
 }
 
 func (m *userCredentialsModel) Scan(row core_postgres_pool.Row) error {
-	// Порядок полей соответствует SELECT id, password_hash, is_active.
 	return row.Scan(&m.ID, &m.PasswordHash, &m.IsActive)
+}
+
+type userPasswordModel struct {
+	Hash    string
+	Version int64
+}
+
+func (m *userPasswordModel) Scan(row core_postgres_pool.Row) error {
+	return row.Scan(&m.Hash, &m.Version)
 }
