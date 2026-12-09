@@ -18,10 +18,12 @@ func (r *ResourcesRepository) GetDownloadHistory(
 	defer cancel()
 
 	query := `
-		SELECT d.id, r.id, r.title, d.original_name, d.issued_at
+		SELECT d.id, r.id, r.title, d.original_name, d.issued_at,
+		       (r.status = 'published' AND u.is_active) AS available
 		FROM graphics.downloads AS d
 		JOIN graphics.resource_files AS f ON f.id = d.file_id
 		JOIN graphics.resources AS r ON r.id = f.resource_id
+		JOIN graphics.users AS u ON u.id = r.author_id
 		WHERE d.user_id = $1
 		ORDER BY d.issued_at DESC, d.id DESC;
 	`

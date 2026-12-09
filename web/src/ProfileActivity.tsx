@@ -52,6 +52,7 @@ type Download = {
   resource_title: string
   original_name: string
   issued_at: string
+  available: boolean
 }
 
 export function Downloads() {
@@ -65,7 +66,8 @@ export function Downloads() {
       : <ul className={styles.list}>
           {history.data.map((item) => <li key={item.id}>
             <div className="resource-list-title">
-              <Link to={`/catalog/${item.resource_id}`}>{item.resource_title}</Link>
+              {item.available ? (
+                <Link to={`/catalog/${item.resource_id}`}>{item.resource_title}</Link>) : (<span>Материал недоступен</span>)}
               <span>{item.original_name}</span>
             </div>
             <time dateTime={item.issued_at}>{new Date(item.issued_at).toLocaleString('ru-RU')}</time>

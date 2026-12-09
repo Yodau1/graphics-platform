@@ -178,10 +178,18 @@ type downloadHistoryModel struct {
 	ResourceTitle string
 	OriginalName  string
 	IssuedAt      time.Time
+	Available     bool
 }
 
 func (m *downloadHistoryModel) Scan(row core_postgres_pool.Row) error {
-	return row.Scan(&m.ID, &m.ResourceID, &m.ResourceTitle, &m.OriginalName, &m.IssuedAt)
+	return row.Scan(
+		&m.ID,
+		&m.ResourceID,
+		&m.ResourceTitle,
+		&m.OriginalName,
+		&m.IssuedAt,
+		&m.Available,
+	)
 }
 
 func downloadHistoryModelToDomain(model downloadHistoryModel) domain.DownloadHistoryEntry {
@@ -191,6 +199,7 @@ func downloadHistoryModelToDomain(model downloadHistoryModel) domain.DownloadHis
 		model.ResourceTitle,
 		model.OriginalName,
 		model.IssuedAt,
+		model.Available,
 	)
 }
 
