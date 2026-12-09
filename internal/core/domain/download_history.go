@@ -12,6 +12,7 @@ type DownloadHistoryEntry struct {
 	ResourceTitle string
 	OriginalName  string
 	IssuedAt      time.Time
+	Available     bool
 }
 
 func NewDownloadHistoryEntry(
@@ -20,6 +21,7 @@ func NewDownloadHistoryEntry(
 	resourceTitle string,
 	originalName string,
 	issuedAt time.Time,
+	available bool,
 ) DownloadHistoryEntry {
 	return DownloadHistoryEntry{
 		ID:            id,
@@ -27,5 +29,6 @@ func NewDownloadHistoryEntry(
 		ResourceTitle: resourceTitle,
 		OriginalName:  originalName,
 		IssuedAt:      issuedAt,
+		Available:     available,
 	}
 }

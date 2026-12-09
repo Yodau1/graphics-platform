@@ -206,17 +206,23 @@ type DownloadHistoryEntryDTO struct {
 	ResourceTitle string    `json:"resource_title"`
 	OriginalName  string    `json:"original_name"`
 	IssuedAt      time.Time `json:"issued_at"`
+	Available     bool      `json:"available"`
 }
 
 func downloadHistoryDTOsFromDomains(history []domain.DownloadHistoryEntry) []DownloadHistoryEntryDTO {
 	result := make([]DownloadHistoryEntryDTO, len(history))
 	for i, entry := range history {
 		result[i] = DownloadHistoryEntryDTO{
-			ID:            entry.ID,
-			ResourceID:    entry.ResourceID,
-			ResourceTitle: entry.ResourceTitle,
-			OriginalName:  entry.OriginalName,
-			IssuedAt:      entry.IssuedAt,
+			ID:           entry.ID,
+			ResourceID:   entry.ResourceID,
+			OriginalName: entry.OriginalName,
+			IssuedAt:     entry.IssuedAt,
+			Available:    entry.Available,
+		}
+
+		// Показываем текущий заголовок только для карточки, доступной в каталоге
+		if entry.Available {
+			result[i].ResourceTitle = entry.ResourceTitle
 		}
 	}
 
