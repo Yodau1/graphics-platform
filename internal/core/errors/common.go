@@ -9,4 +9,5 @@ var (
 	ErrUnauthorized    = errors.New("unauthorized")
 	ErrForbidden       = errors.New("forbidden")
 	ErrAccountBlocked  = errors.New("account_blocked")
+	ErrPasswordTooLong = errors.New("password too long")
 )

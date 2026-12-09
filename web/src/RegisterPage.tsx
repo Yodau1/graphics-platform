@@ -21,7 +21,17 @@ export default function RegisterPage() {
       })
 
       if (!response.ok) {
-        setMessage(`Регистрация не удалась.`)
+        if (response.status === 400 || response.status === 409) {
+          const body = await response.json().catch(() => null)
+          setMessage(
+            typeof body?.message === 'string'
+              ? body.message
+              : 'Проверьте данные формы регистрации.',
+          )
+        } else {
+          setMessage('Не удалось создать аккаунт. Попробуйте позже.')
+        }
+      
         return
       }
 

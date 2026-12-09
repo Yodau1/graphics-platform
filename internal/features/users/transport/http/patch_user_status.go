@@ -3,7 +3,9 @@ package users_transport_http
 import (
 	"net/http"
 
+	core_errors "github.com/Yodau1/graphics-platform/internal/core/errors"
 	core_logger "github.com/Yodau1/graphics-platform/internal/core/logger"
+	core_http_middleware "github.com/Yodau1/graphics-platform/internal/core/transport/http/middleware"
 	core_http_request "github.com/Yodau1/graphics-platform/internal/core/transport/http/request"
 	core_http_response "github.com/Yodau1/graphics-platform/internal/core/transport/http/response"
 )
@@ -19,6 +21,12 @@ func (h *UsersHTTPHandler) PatchUserStatus(rw http.ResponseWriter, r *http.Reque
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
+	admin, ok := core_http_middleware.AuthenticatedUserFromContext(ctx)
+	if !ok {
+		responseHandler.ErrorResponse(core_errors.ErrUnauthorized, "authenticated user required")
+		return
+	}
+
 	userID, err := core_http_request.GetUUIDPathValue(r, "id")
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get userID path value")
@@ -33,7 +41,7 @@ func (h *UsersHTTPHandler) PatchUserStatus(rw http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	user, err := h.usersService.PatchUserStatus(ctx, userID, *request.IsActive)
+	user, err := h.usersService.PatchUserStatus(ctx, admin.ID, userID, *request.IsActive)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to patch user status")
 		return

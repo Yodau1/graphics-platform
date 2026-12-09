@@ -10,11 +10,12 @@ import (
 )
 
 func validatePassword(password string) error {
-	if utf8.RuneCountInString(password) < 8 || len(password) > 72 {
-		return fmt.Errorf(
-			"password must contain at least 8 characters and at most 72 bytes: %w",
-			core_errors.ErrInvalidArgument,
-		)
+	if utf8.RuneCountInString(password) < 8 {
+		return fmt.Errorf("password must contain at least 8 characters: %w", core_errors.ErrInvalidArgument)
+	}
+
+	if len(password) > 72 {
+		return fmt.Errorf("%w: %w", core_errors.ErrPasswordTooLong, core_errors.ErrInvalidArgument)
 	}
 
 	return nil

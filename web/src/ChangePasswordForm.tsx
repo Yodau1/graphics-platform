@@ -28,7 +28,7 @@ export default function ChangePasswordForm() {
 
     setPending(true)
     try {
-      // request<void> обрабатывает успешный ответ 204 без тела.
+      // request<void> обрабатывает успешный ответ 204 без тела
       await request<void>('/users/me/password', json('PATCH', {
         current_password: currentPassword,
         new_password: newPassword,
@@ -67,7 +67,7 @@ export default function ChangePasswordForm() {
           <input name="new_password" type="password" autoComplete="new-password" required />
         </label>
 
-        <p className={styles.message}>Минимум 8 символов, максимум 72 байта.</p>
+        <p className={styles.message}>Минимум 8 символов.</p>
 
         <label>
           Повторите новый пароль
